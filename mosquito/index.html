@@ -15,7 +15,7 @@ body {
   -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)
 }
-main { display:flex; width:100%; height:100% }
+main { touch-action:none; display:flex; width:100%; height:100% }
 #stage {
   container-type:inline-size; flex:none; overflow:hidden; background:#11132e;
   box-shadow:0 0 0 2px #37395d,0 18px 70px #06061599; border-radius:12px;
@@ -24,16 +24,18 @@ main { display:flex; width:100%; height:100% }
 canvas { position:absolute; inset:0 }
 section { position:absolute; inset:0; text-align:center; font-size:4cqw }
 button {
-  font:inherit; font-weight:800; cursor:pointer; color:inherit; padding:0;
+  min-height:44px; font:inherit; font-weight:800; cursor:pointer; color:inherit; padding:0;
   border:0; background:none; touch-action:manipulation
 }
+#title { bottom:max(14%,66px); display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:3.5cqw }
+#guide small { display:block; margin-top:1cqw; font-size:3.5cqw; font-weight:600; color:#ffefd3 }
 button:focus-visible { outline:2px solid #fff; outline-offset:2px }
 button:active { transform:translateY(0.8cqw) }
 #langs {
-  display:flex; position:absolute; top:3.7%; left:50%; transform:translateX(-50%);
+  display:flex; position:absolute; bottom:3%; left:50%; transform:translateX(-50%);
   padding:0.7cqw; border-radius:3cqw; background:#0e102ccc; box-shadow:0 0 0 0.45cqw #515382
 }
-#langs button { color:#aaaedb; width:12cqw; height:7.4cqw; font:800 3.6cqw ui-monospace,monospace; border-radius:2.4cqw }
+#langs button { color:#aaaedb; width:max(48px,15cqw); height:44px; font:800 3.6cqw ui-monospace,monospace; border-radius:2.4cqw }
 #langs [aria-pressed=true] { background:#7376cf; color:#fff }
 h1,h2,p { margin:0 }
 h1 {
@@ -47,23 +49,23 @@ h1 span:first-child { color:#ffdf73; font-size:9.3cqw; margin-bottom:1.2cqw; let
 html:lang(en) h1 { font-size:10.7cqw; letter-spacing:-.05em }
 html:lang(ru) h1 { font-size:10.4cqw }
 #guide {
-  position:absolute; width:100%; bottom:20%; font-weight:700; line-height:1.54;
+  width:96%; font-weight:700; line-height:1.54;
   color:#dddffd; text-shadow:0 2px #0e0d29; font-size:4cqw; white-space:pre-line
 }
 #guide strong { color:#ffdf79; font-weight:900 }
 .action {
   display:flex; align-items:center; justify-content:center; gap:3cqw;
-  width:100%; min-height:12cqw; background:#414477; border-radius:3cqw;
+  width:100%; min-height:max(44px,12cqw); background:#414477; border-radius:3cqw;
   box-shadow:inset 0 .65cqw #60639a,0 1cqw #0d0c26;
   font-size:4cqw; line-height:1.15; padding:2cqw
 }
 .primary {
   background:#ffda65; color:#382246; font-size:6.2cqw; font-weight:1000;
-  min-height:15cqw; box-shadow:inset 0 1cqw #fff4ad,0 1.5cqw #dc803d,0 2.6cqw #100e28;
+  min-height:max(44px,15cqw); box-shadow:inset 0 1cqw #fff4ad,0 1.5cqw #dc803d,0 2.6cqw #100e28;
   border-radius:3.5cqw
 }
 .primary::before { content:''; width:3.8cqw; height:4.6cqw; background:currentColor; clip-path:polygon(0 0,100% 50%,0 100%) }
-#start { position:absolute; left:14%; bottom:8%; width:72%; min-height:17cqw }
+#start { width:74%; min-height:max(44px,17cqw) }
 #hud { pointer-events:none; font-weight:800 }
 #numbers { position:absolute; inset:0 0 auto 28%; height:10.5%; display:flex; align-items:center }
 #numbers div { width:33.33%; display:grid; gap:0.1cqw }
@@ -71,15 +73,15 @@ html:lang(ru) h1 { font-size:10.4cqw }
 #numbers b { font:900 5.6cqw ui-monospace,monospace }
 #combo,#time.urgent { color:#ffda65 }
 #coil {
-  pointer-events:auto; position:absolute; right:4%; bottom:4%; width:28%; min-height:13cqw;
+  pointer-events:auto; position:absolute; right:4%; bottom:4%; width:28%; min-height:max(44px,13cqw);
   border-radius:3cqw; background:#263551e8; box-shadow:0 0 0 .5cqw #6edbc7;
   color:#89fce5; font-size:3.5cqw; white-space:pre-line
 }
 #coil:disabled { pointer-events:none }
-#over { display:grid; place-items:center; background:#09092188 }
+#over { display:flex; justify-content:center; align-items:flex-end; padding-bottom:max(24.9cqw,66px); background:#09092188 }
 #card {
   width:88%; background:#232447; box-shadow:0 0 0 .7cqw #676ba2,0 2cqw #110f2b;
-  border-radius:5cqw; padding:6cqw 5cqw 4cqw; display:grid; gap:3cqw
+  border-radius:5cqw; padding:5cqw 5cqw 3cqw; display:grid; gap:2cqw
 }
 h2 { font-size:7.2cqw; line-height:1.15; font-weight:1000; color:#ffdf77 }
 #summary { display:flex; background:#151731; padding:3.5cqw 0; border-radius:3cqw; margin:1cqw 0 }
@@ -89,6 +91,11 @@ h2 { font-size:7.2cqw; line-height:1.15; font-weight:1000; color:#ffdf77 }
 #again { margin-bottom:1.4cqw }
 #revive { background:#256164; box-shadow:inset 0 .65cqw #4b9890,0 1cqw #0d0c26 }
 #home { color:#bec0ee; font-size:3.9cqw; padding:1.5cqw }
+@container (max-width:340px) {
+  #card { grid-template-columns:1fr 1fr }
+  #card > * { grid-column:span 2 }
+  #card #share,#card #home { grid-column:span 1 }
+}
 </style>
 </head>
 <body>
@@ -96,11 +103,8 @@ h2 { font-size:7.2cqw; line-height:1.15; font-weight:1000; color:#ffdf77 }
   <div id="stage">
     <canvas id="room"></canvas>
     <section id="title">
-      <div id="langs">
-        <button data-lang="ko">KO</button><button data-lang="en">EN</button><button data-lang="ru">RU</button>
-      </div>
       <h1><span data-i18n="hour"></span><span data-i18n="title"></span></h1>
-      <p id="guide"><strong data-i18n="buzz"></strong><br><span data-i18n="guide"></span></p>
+      <p id="guide"><strong data-i18n="buzz"></strong><br><span data-i18n="guide"></span><small data-i18n="languageHint"></small></p>
       <button class="action primary" id="start" data-i18n="start"></button>
     </section>
     <section id="hud" hidden>
@@ -125,6 +129,9 @@ h2 { font-size:7.2cqw; line-height:1.15; font-weight:1000; color:#ffdf77 }
         <button id="home" data-i18n="home"></button>
       </div>
     </section>
+    <div id="langs">
+      <button data-lang="ko">KO</button><button data-lang="en">EN</button><button data-lang="ru">RU</button>
+    </div>
   </div>
 </main>
 <script>
@@ -134,39 +141,46 @@ h2 { font-size:7.2cqw; line-height:1.15; font-weight:1000; color:#ffdf77 }
   const PM = window.PM ||= {};
   const messages = {
     ko: {
+      languageHint: '🌐 아래 버튼으로 언어를 바꿀 수 있어요',
       ad: '광고 (모형) · 광고 없이 보상을 받았어요!',
       tip: '⭐ {stars} Stars 후원 (모형) · 실제 결제는 없어요.',
       copied: '공유 문구를 복사했어요!', copy: '공유할 문구를 복사하세요.'
     },
     en: {
+      languageHint: '🌐 Use the buttons below to change language',
       ad: 'Ad (mock) · Reward granted without an ad!',
       tip: '⭐ {stars} Stars (mock) · No payment made.',
       copied: 'Score copied!', copy: 'Copy your score to share it.'
     },
     ru: {
+      languageHint: '🌐 Выбери язык кнопками внизу',
       ad: 'Реклама (макет) · Награда без рекламы!',
       tip: '⭐ {stars} Stars (макет) · Без оплаты.',
       copied: 'Результат скопирован!', copy: 'Скопируйте результат.'
     }
   };
-  const supported = code => {
+  let languages = Object.keys(messages);
+  const resolve = code => {
     const lang = String(code || '').toLowerCase().split(/[-_]/)[0];
-    return ['ko', 'en', 'ru'].includes(lang) ? lang : null;
+    if (!Object.hasOwn(messages, lang)) return null;
+    return languages.includes(lang) ? lang : 'en';
   };
   let lang = 'en';
   PM.i18n = {
     init(strings, platformLang) {
       for (const key of Object.keys(messages)) Object.assign(messages[key], strings[key]);
+      languages = PM.platform.languages || Object.keys(messages);
       const query = new URLSearchParams(location.search).get('lang');
-      this.set(supported(query) || supported(platformLang) || supported(navigator.language) || 'en');
+      this.set(resolve(query) || resolve(platformLang) || resolve(navigator.language) || 'en');
     },
     set(code) {
-      lang = supported(code) || lang;
+      lang = resolve(code) || lang;
       document.documentElement.lang = lang;
       document.querySelectorAll('[data-i18n]').forEach(el => {
         el.textContent = this.t(el.dataset.i18n);
       });
       document.querySelectorAll('[data-lang]').forEach(el => {
+        el.hidden = !languages.includes(el.dataset.lang);
         el.setAttribute('aria-pressed', String(el.dataset.lang === lang));
       });
     },
@@ -334,7 +348,8 @@ h2 { font-size:7.2cqw; line-height:1.15; font-weight:1000; color:#ffdf77 }
   window.PM.adapters.toss = (web, sdk) => sdk ? {
     ...web,
     name: 'toss',
-    lang: sdk.language || sdk.locale || 'ko',
+    languages: ['ko', 'en'],
+    lang: sdk.language || sdk.locale || web.lang || 'ko',
     theme: { ...web.theme, ...sdk.theme }
   } : web;
 })();
@@ -418,7 +433,8 @@ h2 { font-size:7.2cqw; line-height:1.15; font-weight:1000; color:#ffdf77 }
     }
   };
 
-  PM.createGame = (canvas, { width = 180, height = 320, maxHP = 3, invulnerability = 1.2 } = {}) => {
+  PM.createGame = (canvas, { width = 180, height = 320, maxHP = 3, invulnerability = 1.2,
+    inputArea = canvas } = {}) => {
     const stage = canvas.parentElement;
     canvas.width = width;
     canvas.height = height;
@@ -426,17 +442,15 @@ h2 { font-size:7.2cqw; line-height:1.15; font-weight:1000; color:#ffdf77 }
       imageRendering:'pixelated', touchAction:'none' });
     const ctx = canvas.getContext('2d');
     ctx.imageSmoothingEnabled = false;
-    const pointers = new Map();
     let stick = null, controls;
     function release() {
-      pointers.clear();
       stick = null;
     }
     function resize() {
       const area = stage.parentElement;
       const ratio = Math.min(480 / width, area.clientWidth / width, area.clientHeight / height);
-      // Only shrink below 1x if the logical screen itself cannot fit.
-      const scale = Math.floor(ratio) || ratio;
+      // Keep room for 44px controls on phones just below the 2x breakpoint.
+      const scale = ratio < 2 ? ratio : Math.floor(ratio);
       Object.assign(stage.style, { width: width * scale + 'px', height: height * scale + 'px',
         position:'relative', margin:'auto' });
       release();
@@ -453,40 +467,40 @@ h2 { font-size:7.2cqw; line-height:1.15; font-weight:1000; color:#ffdf77 }
       return { x:rect.left + x * rect.width / width, y:rect.top + y * rect.height / height,
         r:r * rect.width / width };
     }
-    canvas.addEventListener('pointerdown', e => {
-      if (!controls || e.button !== 0) return;
+    inputArea.addEventListener('pointerdown', e => {
+      if (!controls || stick || e.button !== 0 || e.target.closest('button')) return;
       PM.sound.unlock();
-      const p = { x:e.clientX, y:e.clientY, lastX:e.clientX, lastY:e.clientY, moved:false };
-      pointers.set(e.pointerId, p);
-      stick ||= p;
-      canvas.setPointerCapture?.(e.pointerId);
+      stick = { id:e.pointerId, x:e.clientX, y:e.clientY, lastX:e.clientX, lastY:e.clientY, moved:false };
+      inputArea.setPointerCapture?.(e.pointerId);
     });
-    canvas.addEventListener('pointermove', e => {
-      const p = pointers.get(e.pointerId);
-      if (!p || !controls) return;
-      // A tap on the illuminated target must not move the beam before hit testing.
+    inputArea.addEventListener('pointermove', e => {
+      const p = stick;
+      if (!p || p.id !== e.pointerId || !controls) return;
+      // Ignore thumb jitter until a tap becomes a drag.
       if (!p.moved && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 6) return;
       p.moved = true;
-      if (p !== stick) return;
-      const { target, bounds = [0, 0, width, height], gain = 1.2, offset = 80 } = controls;
-      const ratio = width / canvas.getBoundingClientRect().width;
-      const limit = fromScreen(e.clientX, e.clientY - offset).y;
-      target.x = clamp(target.x + (e.clientX - p.lastX) * ratio * gain, bounds[0], bounds[2]);
-      target.y = clamp(Math.min(limit, target.y + (e.clientY - p.lastY) * ratio * gain), bounds[1], bounds[3]);
+      const { target, bounds = [0, 0, width, height], gain = 1.2, offset = 80, drag } = controls;
+      if (drag) {
+        drag(e.clientX, e.clientY - offset);
+      } else {
+        const ratio = width / canvas.getBoundingClientRect().width;
+        const limit = fromScreen(e.clientX, e.clientY - offset).y;
+        target.x = clamp(target.x + (e.clientX - p.lastX) * ratio * gain, bounds[0], bounds[2]);
+        target.y = clamp(Math.min(limit, target.y + (e.clientY - p.lastY) * ratio * gain), bounds[1], bounds[3]);
+      }
       p.lastX = e.clientX;
       p.lastY = e.clientY;
     });
     function up(e) {
-      const p = pointers.get(e.pointerId);
-      if (!p) return;
-      pointers.delete(e.pointerId);
-      if (p === stick) stick = null;
+      const p = stick;
+      if (!p || p.id !== e.pointerId) return;
+      stick = null;
       if (e.type === 'pointerup' && !p.moved && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 6) {
         const point = fromScreen(e.clientX, e.clientY);
         controls?.tap?.(point.x, point.y);
       }
     }
-    for (const event of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(event, up);
+    for (const event of ['pointerup','pointercancel','lostpointercapture']) inputArea.addEventListener(event, up);
     function joystick() {
       const base = stick ? fromScreen(stick.x, stick.y) : { x:width / 2, y:height - 34 };
       const tip = stick ? fromScreen(stick.lastX, stick.lastY) : base;
@@ -608,12 +622,12 @@ h2 { font-size:7.2cqw; line-height:1.15; font-weight:1000; color:#ffdf77 }
   const $ = id => document.getElementById(id);
   const { sprite, platform, sound, i18n, clamp } = PM;
   const { t } = i18n;
-  const game = PM.createGame($('room'));
+  const game = PM.createGame($('room'), {inputArea:$('stage').parentElement});
   const { width:W, height:H } = game;
   i18n.init({
     ko: {
       hour:'새벽 3시', title:'모기 사냥', buzz:'위이잉… 귀 옆에서 단독 콘서트!',
-      guide:'끌어서 비추고, 보이는 모기를 톡!', start:'시작',
+      guide:'끌어서 비추고, 아무 데나 톡!', start:'시작',
       time:'남은 시간', seconds:'{s}초', caught:'잡은 모기', combo:'콤보', bites:'물린 횟수',
       again:'다시 하기', revive:'⚡ 전기 모기채 부활 (광고 모형)', stars:'⭐ Stars 후원 (모형)',
       share:'기록 공유', home:'처음으로', coil:'모기향 10초\n(광고 모형)', slow:'감속 {s}초',
@@ -622,7 +636,7 @@ h2 { font-size:7.2cqw; line-height:1.15; font-weight:1000; color:#ffdf77 }
     },
     en: {
       hour:'3 AM', title:'Mosquito Hunt', buzz:'Bzzzz… a solo concert in my ear!',
-      guide:'Drag the light. Tap the bugs you see!', start:'Start',
+      guide:'Drag to aim. Tap anywhere to swat!', start:'Start',
       time:'Time', seconds:'{s}s', caught:'Caught', combo:'Combo', bites:'Bites',
       again:'Play again', revive:'⚡ Revive with a zapper (mock ad)', stars:'⭐ Tip Stars (mock)',
       share:'Share score', home:'Back to title', coil:'Coil · 10 s\n(mock ad)', slow:'Slow · {s}s',
@@ -631,7 +645,7 @@ h2 { font-size:7.2cqw; line-height:1.15; font-weight:1000; color:#ffdf77 }
     },
     ru: {
       hour:'3 часа ночи', title:'Ловля комаров', buzz:'Бз-з-з… концерт прямо в ухе!',
-      guide:'Веди луч пальцем и жми на комаров!', start:'Начать',
+      guide:'Веди луч и жми в любом месте!', start:'Начать',
       time:'Время', seconds:'{s} с', caught:'Поймано', combo:'Комбо', bites:'Укусов',
       again:'Ещё раз', revive:'⚡ Ожить с мухобойкой (макет рекламы)', stars:'⭐ Поддержать Stars (макет)',
       share:'Поделиться', home:'В меню', coil:'Спираль 10 с\n(макет)', slow:'Медленно\n{s} с',
@@ -867,10 +881,11 @@ h2 { font-size:7.2cqw; line-height:1.15; font-weight:1000; color:#ffdf77 }
 
   function screen(name) {
     state = name;
+    $('langs').hidden = name === 'play';
     $('title').hidden = name !== 'title';
     $('over').hidden = name !== 'over';
     $('hud').hidden = name !== 'play';
-    game.input(name === 'play' ? { target: light, tap, bounds:[14,49,W-14,258] } : null);
+    game.input(name === 'play' ? { drag:moveLight, tap } : null);
     platform.setBack(name === 'over' ? home : null);
   }
   function home() {
@@ -970,7 +985,7 @@ h2 { font-size:7.2cqw; line-height:1.15; font-weight:1000; color:#ffdf77 }
     m.y = clamp(m.y, 35+m.r, 244);
     const near = distance(m) < 9 + m.r * 0.55;
     m.dwell = near && !game.invincible && m.flee <= 0 ? m.dwell + dt : 0;
-    const wait = early ? 3.1 : 2.3 - 0.65 * level;
+    const wait = early ? 3.1 : 1.5 - 0.65 * level;
     if (m.dwell >= wait && game.hit()) {
       bites++;
       combo = 0;
@@ -981,12 +996,19 @@ h2 { font-size:7.2cqw; line-height:1.15; font-weight:1000; color:#ffdf77 }
       m.dy = (m.y < H/2 ? 1 : -1) * 0.75;
     }
   }
-  function tap(x,y) {
+  // The hook and drag callback both position the beam centre in client pixels.
+  function moveLight(x,y) {
+    if (state !== 'play') return;
+    const p = game.fromScreen(x,y);
+    light.x = clamp(p.x,14,W-14);
+    light.y = clamp(p.y,49,258);
+  }
+  function tap() {
     if (state !== 'play') return false;
     let target, best = Infinity;
     for (const m of swarm) {
-      const d = Math.hypot(m.x - x, m.y - y);
-      if (visible(m) && d <= m.r * 1.6 && d < best) {
+      const d = distance(m);
+      if (d <= light.r && d < best) {
         target = m;
         best = d;
       }
@@ -1116,6 +1138,7 @@ h2 { font-size:7.2cqw; line-height:1.15; font-weight:1000; color:#ffdf77 }
 
   function language(code) {
     i18n.set(code);
+    if (state === 'over') $('result').textContent = t(game.hp ? 'win' : 'lose');
     document.title = t('hour') + ' · ' + t('title');
   }
   document.querySelectorAll('[data-lang]').forEach(button => {
@@ -1153,7 +1176,7 @@ h2 { font-size:7.2cqw; line-height:1.15; font-weight:1000; color:#ffdf77 }
     get caught() { return caught; },
     get mosquitoes() { return swarm.map(m => ({ ...game.toScreen(m), visible:visible(m) })); },
     get light() { return game.toScreen(light); },
-    start,
+    start, moveLight,
     tapAt(x,y) {
       const p = game.fromScreen(x,y);
       return tap(p.x,p.y);

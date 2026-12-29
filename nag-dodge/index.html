@@ -24,16 +24,18 @@ main { display:flex }
 canvas,section { position:absolute; inset:0 }
 section { font-size:4cqw; text-align:center; font-weight:800 }
 button {
-  color:inherit; font:inherit; border:0; padding:0; background:none; cursor:pointer;
+  min-height:44px; color:inherit; font:inherit; border:0; padding:0; background:none; cursor:pointer;
   touch-action:manipulation; line-height:1.2
 }
+#title { bottom:max(14%,66px); display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:3.5cqw }
+#guide small { display:block; margin-top:1cqw; font-size:3.5cqw; font-weight:600; color:#ffefd3 }
 button:focus-visible { outline:.7cqw solid white; outline-offset:.4cqw }
 button:active { translate:0 .8cqw }
 #langs {
-  display:flex; position:absolute; top:3.8%; left:50%; transform:translateX(-50%);
+  display:flex; position:absolute; bottom:3%; left:50%; transform:translateX(-50%);
   background:#442737; border-radius:2cqw; padding:.7cqw; box-shadow:0 .6cqw #2b1d2e
 }
-#langs button { width:11.6cqw; height:7cqw; font:900 3.6cqw ui-monospace,monospace; border-radius:1.5cqw }
+#langs button { width:max(48px,15cqw); height:44px; font:900 3.6cqw ui-monospace,monospace; border-radius:1.5cqw }
 #langs [aria-pressed=true] { background:#ffcf57; color:#462132 }
 h1,h2,p { margin:0 }
 h1 {
@@ -46,28 +48,28 @@ h1 span { display:block }
 h1 span:first-child { font-size:9.8cqw; margin-bottom:1cqw; color:#ffda55 }
 html:lang(en) h1 { font-size:14cqw }
 html:lang(ru) h1 { font-size:12.3cqw }
-#guide { position:absolute; width:100%; top:70.8%; line-height:1.55; color:#ffe3c8; font-size:3.95cqw }
+#guide { width:96%; text-shadow:0 1px 3px #35182e; line-height:1.55; color:#ffe3c8; font-size:3.95cqw }
 #guide strong { color:#ffda73; font-size:4.6cqw; font-weight:1000 }
 .action {
-  display:flex; align-items:center; justify-content:center; width:100%; padding:1.6cqw; min-height:11cqw;
+  display:flex; align-items:center; justify-content:center; width:100%; padding:1.6cqw; min-height:max(44px,11cqw);
   font-size:4cqw; background:#754052; border-radius:2.6cqw; box-shadow:inset 0 .6cqw #ffffff30,0 1cqw #311d30
 }
 .primary {
-  min-height:14cqw; background:#ffce47; color:#432334; font-size:6.2cqw; font-weight:1000;
+  min-height:max(44px,14cqw); background:#ffce47; color:#432334; font-size:6.2cqw; font-weight:1000;
   gap:3cqw; box-shadow:inset 0 1cqw #fff395,0 1.5cqw #df6a31,0 2.5cqw #30182b
 }
 .primary:before { content:''; width:3.7cqw; height:4.3cqw; background:currentColor; clip-path:polygon(0 0,100% 50%,0 100%) }
-#start { position:absolute; width:72%; left:14%; bottom:6%; min-height:16cqw }
+#start { width:74%; min-height:max(44px,16cqw) }
 #hud { pointer-events:none; font-variant-numeric:tabular-nums }
 #hud b { position:absolute; top:2%; line-height:6cqw; font-size:4.8cqw }
 #clock { width:30%; left:35%; color:#ffdb65 }
 #cash { right:4%; text-align:right }
 #place { position:absolute; width:100%; top:6.7%; left:0; font-size:3.7cqw }
-#over { display:grid; place-items:center; background:#35182e99 }
+#over { display:flex; justify-content:center; align-items:flex-end; padding-bottom:max(24.9cqw,66px); background:#35182e99 }
 #card {
-  width:88%; padding:6cqw 4.6cqw 4cqw; background:#502839;
+  width:88%; padding:5cqw 4.6cqw 3cqw; background:#502839;
   border:.7cqw solid #ffca7b; box-shadow:0 0 0 1.2cqw #38182c,0 2.5cqw #38182c;
-  border-radius:4cqw; display:grid; gap:3.3cqw
+  border-radius:4cqw; display:grid; grid-template-columns:1fr 1fr; gap:2cqw
 }
 h2 { font-size:7.5cqw; line-height:1.15; color:#ffda73; font-weight:1000 }
 #rank { font-size:4.7cqw }
@@ -77,6 +79,11 @@ h2 { font-size:7.5cqw; line-height:1.15; color:#ffda73; font-weight:1000 }
 #revive,#double { background:#146960 }
 #again { margin-bottom:1.6cqw }
 #home { padding:1.3cqw; color:#ffd4b8 }
+#card > * { grid-column:span 2 }
+#card #share,#card #home { grid-column:span 1 }
+@container (max-width:340px) {
+  #card #revive,#card #double { grid-column:span 1; font-size:3.6cqw }
+}
 </style>
 </head>
 <body>
@@ -84,11 +91,8 @@ h2 { font-size:7.5cqw; line-height:1.15; color:#ffda73; font-weight:1000 }
   <div id="stage">
     <canvas id="room"></canvas>
     <section id="title">
-      <div id="langs">
-        <button data-lang="ko">KO</button><button data-lang="en">EN</button><button data-lang="ru">RU</button>
-      </div>
       <h1><span data-i18n="holiday"></span><span data-i18n="dodge"></span></h1>
-      <p id="guide"><strong data-i18n="goal"></strong><br><span data-i18n="drag"></span></p>
+      <p id="guide"><strong data-i18n="goal"></strong><br><span data-i18n="drag"></span><small data-i18n="languageHint"></small></p>
       <button class="action primary" id="start" data-i18n="start"></button>
     </section>
     <section id="hud" hidden>
@@ -106,11 +110,14 @@ h2 { font-size:7.5cqw; line-height:1.15; color:#ffda73; font-weight:1000 }
         <button class="action primary" id="again" data-i18n="again"></button>
         <button class="action" id="revive" data-i18n="revive"></button>
         <button class="action" id="double" data-i18n="double"></button>
-        <button class="action" id="share" data-i18n="share"></button>
         <button class="action" id="stars" data-i18n="stars"></button>
+        <button class="action" id="share" data-i18n="share"></button>
         <button id="home" data-i18n="home"></button>
       </div>
     </section>
+    <div id="langs">
+      <button data-lang="ko">KO</button><button data-lang="en">EN</button><button data-lang="ru">RU</button>
+    </div>
   </div>
 </main>
 <script>
@@ -120,39 +127,46 @@ h2 { font-size:7.5cqw; line-height:1.15; color:#ffda73; font-weight:1000 }
   const PM = window.PM ||= {};
   const messages = {
     ko: {
+      languageHint: '🌐 아래 버튼으로 언어를 바꿀 수 있어요',
       ad: '광고 (모형) · 광고 없이 보상을 받았어요!',
       tip: '⭐ {stars} Stars 후원 (모형) · 실제 결제는 없어요.',
       copied: '공유 문구를 복사했어요!', copy: '공유할 문구를 복사하세요.'
     },
     en: {
+      languageHint: '🌐 Use the buttons below to change language',
       ad: 'Ad (mock) · Reward granted without an ad!',
       tip: '⭐ {stars} Stars (mock) · No payment made.',
       copied: 'Score copied!', copy: 'Copy your score to share it.'
     },
     ru: {
+      languageHint: '🌐 Выбери язык кнопками внизу',
       ad: 'Реклама (макет) · Награда без рекламы!',
       tip: '⭐ {stars} Stars (макет) · Без оплаты.',
       copied: 'Результат скопирован!', copy: 'Скопируйте результат.'
     }
   };
-  const supported = code => {
+  let languages = Object.keys(messages);
+  const resolve = code => {
     const lang = String(code || '').toLowerCase().split(/[-_]/)[0];
-    return ['ko', 'en', 'ru'].includes(lang) ? lang : null;
+    if (!Object.hasOwn(messages, lang)) return null;
+    return languages.includes(lang) ? lang : 'en';
   };
   let lang = 'en';
   PM.i18n = {
     init(strings, platformLang) {
       for (const key of Object.keys(messages)) Object.assign(messages[key], strings[key]);
+      languages = PM.platform.languages || Object.keys(messages);
       const query = new URLSearchParams(location.search).get('lang');
-      this.set(supported(query) || supported(platformLang) || supported(navigator.language) || 'en');
+      this.set(resolve(query) || resolve(platformLang) || resolve(navigator.language) || 'en');
     },
     set(code) {
-      lang = supported(code) || lang;
+      lang = resolve(code) || lang;
       document.documentElement.lang = lang;
       document.querySelectorAll('[data-i18n]').forEach(el => {
         el.textContent = this.t(el.dataset.i18n);
       });
       document.querySelectorAll('[data-lang]').forEach(el => {
+        el.hidden = !languages.includes(el.dataset.lang);
         el.setAttribute('aria-pressed', String(el.dataset.lang === lang));
       });
     },
@@ -320,7 +334,8 @@ h2 { font-size:7.5cqw; line-height:1.15; color:#ffda73; font-weight:1000 }
   window.PM.adapters.toss = (web, sdk) => sdk ? {
     ...web,
     name: 'toss',
-    lang: sdk.language || sdk.locale || 'ko',
+    languages: ['ko', 'en'],
+    lang: sdk.language || sdk.locale || web.lang || 'ko',
     theme: { ...web.theme, ...sdk.theme }
   } : web;
 })();
@@ -404,7 +419,8 @@ h2 { font-size:7.5cqw; line-height:1.15; color:#ffda73; font-weight:1000 }
     }
   };
 
-  PM.createGame = (canvas, { width = 180, height = 320, maxHP = 3, invulnerability = 1.2 } = {}) => {
+  PM.createGame = (canvas, { width = 180, height = 320, maxHP = 3, invulnerability = 1.2,
+    inputArea = canvas } = {}) => {
     const stage = canvas.parentElement;
     canvas.width = width;
     canvas.height = height;
@@ -412,17 +428,15 @@ h2 { font-size:7.5cqw; line-height:1.15; color:#ffda73; font-weight:1000 }
       imageRendering:'pixelated', touchAction:'none' });
     const ctx = canvas.getContext('2d');
     ctx.imageSmoothingEnabled = false;
-    const pointers = new Map();
     let stick = null, controls;
     function release() {
-      pointers.clear();
       stick = null;
     }
     function resize() {
       const area = stage.parentElement;
       const ratio = Math.min(480 / width, area.clientWidth / width, area.clientHeight / height);
-      // Only shrink below 1x if the logical screen itself cannot fit.
-      const scale = Math.floor(ratio) || ratio;
+      // Keep room for 44px controls on phones just below the 2x breakpoint.
+      const scale = ratio < 2 ? ratio : Math.floor(ratio);
       Object.assign(stage.style, { width: width * scale + 'px', height: height * scale + 'px',
         position:'relative', margin:'auto' });
       release();
@@ -439,40 +453,40 @@ h2 { font-size:7.5cqw; line-height:1.15; color:#ffda73; font-weight:1000 }
       return { x:rect.left + x * rect.width / width, y:rect.top + y * rect.height / height,
         r:r * rect.width / width };
     }
-    canvas.addEventListener('pointerdown', e => {
-      if (!controls || e.button !== 0) return;
+    inputArea.addEventListener('pointerdown', e => {
+      if (!controls || stick || e.button !== 0 || e.target.closest('button')) return;
       PM.sound.unlock();
-      const p = { x:e.clientX, y:e.clientY, lastX:e.clientX, lastY:e.clientY, moved:false };
-      pointers.set(e.pointerId, p);
-      stick ||= p;
-      canvas.setPointerCapture?.(e.pointerId);
+      stick = { id:e.pointerId, x:e.clientX, y:e.clientY, lastX:e.clientX, lastY:e.clientY, moved:false };
+      inputArea.setPointerCapture?.(e.pointerId);
     });
-    canvas.addEventListener('pointermove', e => {
-      const p = pointers.get(e.pointerId);
-      if (!p || !controls) return;
-      // A tap on the illuminated target must not move the beam before hit testing.
+    inputArea.addEventListener('pointermove', e => {
+      const p = stick;
+      if (!p || p.id !== e.pointerId || !controls) return;
+      // Ignore thumb jitter until a tap becomes a drag.
       if (!p.moved && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 6) return;
       p.moved = true;
-      if (p !== stick) return;
-      const { target, bounds = [0, 0, width, height], gain = 1.2, offset = 80 } = controls;
-      const ratio = width / canvas.getBoundingClientRect().width;
-      const limit = fromScreen(e.clientX, e.clientY - offset).y;
-      target.x = clamp(target.x + (e.clientX - p.lastX) * ratio * gain, bounds[0], bounds[2]);
-      target.y = clamp(Math.min(limit, target.y + (e.clientY - p.lastY) * ratio * gain), bounds[1], bounds[3]);
+      const { target, bounds = [0, 0, width, height], gain = 1.2, offset = 80, drag } = controls;
+      if (drag) {
+        drag(e.clientX, e.clientY - offset);
+      } else {
+        const ratio = width / canvas.getBoundingClientRect().width;
+        const limit = fromScreen(e.clientX, e.clientY - offset).y;
+        target.x = clamp(target.x + (e.clientX - p.lastX) * ratio * gain, bounds[0], bounds[2]);
+        target.y = clamp(Math.min(limit, target.y + (e.clientY - p.lastY) * ratio * gain), bounds[1], bounds[3]);
+      }
       p.lastX = e.clientX;
       p.lastY = e.clientY;
     });
     function up(e) {
-      const p = pointers.get(e.pointerId);
-      if (!p) return;
-      pointers.delete(e.pointerId);
-      if (p === stick) stick = null;
+      const p = stick;
+      if (!p || p.id !== e.pointerId) return;
+      stick = null;
       if (e.type === 'pointerup' && !p.moved && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 6) {
         const point = fromScreen(e.clientX, e.clientY);
         controls?.tap?.(point.x, point.y);
       }
     }
-    for (const event of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(event, up);
+    for (const event of ['pointerup','pointercancel','lostpointercapture']) inputArea.addEventListener(event, up);
     function joystick() {
       const base = stick ? fromScreen(stick.x, stick.y) : { x:width / 2, y:height - 34 };
       const tip = stick ? fromScreen(stick.lastX, stick.lastY) : base;
@@ -665,6 +679,7 @@ h2 { font-size:7.5cqw; line-height:1.15; color:#ffda73; font-weight:1000 }
 
   function screen(name) {
     state = name;
+    $('langs').hidden = name === 'play';
     for (const id of ['title','hud','over']) $(id).hidden = id !== (name === 'play' ? 'hud' : name);
     game.input(name === 'play' ? {target:player, bounds, offset:80} : null);
     platform.setBack(name === 'title' ? null : home);
@@ -701,6 +716,13 @@ h2 { font-size:7.5cqw; line-height:1.15; color:#ffda73; font-weight:1000 }
   }
   function finish(win) {
     screen('over');
+    showResult(win);
+    if (win) {
+      platform.haptic('win');
+      sound.beep(440,1320,.28);
+    }
+  }
+  function showResult(win) {
     $('result').textContent = t(win ? 'win' : 'lose');
     $('rank').textContent = '✦ ' + rank() + ' ✦';
     $('duration').textContent = seconds(elapsed().toFixed(1));
@@ -708,10 +730,6 @@ h2 { font-size:7.5cqw; line-height:1.15; color:#ffda73; font-weight:1000 }
     $('heard').textContent = t('heard', {n:heard});
     $('revive').hidden = win || revived;
     $('double').hidden = doubled || !money;
-    if (win) {
-      platform.haptic('win');
-      sound.beep(440,1320,.28);
-    }
   }
 
   function launch() {
@@ -799,6 +817,7 @@ h2 { font-size:7.5cqw; line-height:1.15; color:#ffda73; font-weight:1000 }
   function language(code) {
     i18n.set(code);
     document.title = t('title');
+    if (state === 'over') showResult(ticks === TOTAL);
   }
   document.querySelectorAll('[data-lang]').forEach(button => {
     button.onclick = () => { language(button.dataset.lang); platform.haptic('tap'); };
@@ -1007,8 +1026,8 @@ h2 { font-size:7.5cqw; line-height:1.15; color:#ffda73; font-weight:1000 }
       rect(c,'#34556a',x+1,0,10,5);
       rect(c,'#59979d',x+2,3,7,2);
     }
-    rect(c,ink,0,222,W,98);
-    rect(c,'#ffb85f',0,224,W,1);
+    rect(c,ink,0,199,W,121);
+    rect(c,'#ffb85f',0,201,W,1);
     for(const x of [4,172]) {
       rect(c,'#864457',x,229,3,86);
       rect(c,'#ffb85f',x,229,3,3);
@@ -1076,6 +1095,7 @@ h2 { font-size:7.5cqw; line-height:1.15; color:#ffda73; font-weight:1000 }
     return bg;
   });
   function cover(c,now) {
+    c.translate(0,-12);
     const y = 153 + Math.round(3*Math.sin(now*5));
     panel(c,61,191,58,6,'#a33f3f66');
     duck.draw(c,90,y,4);
