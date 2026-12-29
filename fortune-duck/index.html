@@ -1,0 +1,1197 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>오늘의 운세 오리</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+html,body,main { width:100%; height:100%; margin:0; overflow:hidden }
+body {
+  background:radial-gradient(ellipse,#fff0de,#cbbcec); color:#fff7de;
+  font-family:ui-rounded,'Arial Rounded MT Bold','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+  -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)
+}
+body.dark { background:radial-gradient(ellipse,#432c6e,#161332) }
+main { display:flex }
+#stage {
+  container-type:inline-size; flex:none; overflow:hidden; touch-action:none; background:#271951;
+  box-shadow:0 0 0 3px #281641,0 16px 45px #26184955; border-radius:10px
+}
+canvas,section { position:absolute; inset:0 }
+section { text-align:center; font-weight:800; font-size:4cqw; line-height:1.3 }
+h1,h2,p { margin:0 }
+button {
+  color:inherit; font:inherit; border:0; padding:0; background:none; cursor:pointer;
+  touch-action:manipulation; line-height:1.2
+}
+button:focus-visible { outline:.7cqw solid #73fff6; outline-offset:.5cqw }
+button:active { translate:0 .65cqw }
+#langs {
+  display:flex; position:absolute; top:3.4%; left:50%; transform:translateX(-50%);
+  background:#21153f; padding:.7cqw; border-radius:2cqw; box-shadow:0 0 0 .45cqw #a87cd5
+}
+#langs button { width:11cqw; height:7.2cqw; font:900 3.7cqw ui-monospace,monospace; border-radius:1.5cqw }
+#langs [aria-pressed=true] { background:#ffdc70; color:#351941 }
+h1,h2 { font-weight:1000; color:#fff7d8; letter-spacing:-.045em; line-height:1.18 }
+h1 {
+  position:absolute; width:100%; top:10%; font-size:14.8cqw;
+  -webkit-text-stroke:1.9cqw #25143e; paint-order:stroke fill;
+  text-shadow:0 1.2cqw #f28387,0 2.2cqw #281341,1cqw 1.8cqw #281341,-1cqw 1.8cqw #281341
+}
+h1 span { display:block }
+h1 span:first-child { font-size:8.5cqw; color:#ffe578; margin-bottom:.8cqw; text-shadow:0 1.2cqw #271341 }
+h1 span:first-child:before,h1 span:first-child:after { content:'✦'; font-size:5cqw; vertical-align:middle; margin:0 2cqw }
+html:lang(en) h1 { font-size:12cqw }
+html:lang(ru) h1 { font-size:11.8cqw }
+#guide { position:absolute; width:100%; top:70%; font-size:4.3cqw; line-height:1.5 }
+#guide b { color:#ffdd80; font-size:4.8cqw }
+.action {
+  display:flex; align-items:center; justify-content:center; width:100%; min-height:11.5cqw; padding:1.2cqw;
+  background:#593893; box-shadow:inset 0 .6cqw #ffffff30,0 1cqw #1b133a; border-radius:2cqw
+}
+.primary {
+  background:#ffce52; color:#361944; min-height:14cqw; font-size:5.3cqw; font-weight:1000;
+  box-shadow:inset 0 1cqw #fff292,0 1.5cqw #d66553,0 2.4cqw #211437
+}
+.primary:before { content:''; width:3.6cqw; height:4cqw; background:currentColor; clip-path:polygon(0 0,100% 50%,0 100%); margin-right:2.6cqw }
+#start { position:absolute; width:74%; left:13%; bottom:6.5%; min-height:16cqw; font-size:6cqw }
+h2 { font-size:7.1cqw }
+#pick h2 { position:absolute; width:100%; top:12%; text-shadow:0 1cqw #25143e }
+#pick p { position:absolute; width:100%; top:74%; color:#ffde87; font-size:4.6cqw }
+#deck { display:flex; position:absolute; inset:43% 5% 30% }
+#deck button { flex:1; padding-top:38cqw; color:#fff0c6; font:900 4.3cqw monospace }
+.stack { display:flex; flex-direction:column; justify-content:center; gap:2.7cqw; padding:0 7% }
+.paper {
+  background:#fff1cf; color:#3a204c; padding:4cqw; border:.9cqw solid #ffbb63;
+  box-shadow:0 0 0 1cqw #281641,0 1.8cqw #281641,inset 0 0 0 .7cqw #fffbdc;
+  border-radius:3cqw; margin-bottom:1cqw
+}
+.paper h2 { color:#603585; font-size:6cqw; margin:.7cqw 0 2cqw }
+#date { font:900 3.7cqw monospace; color:#935035 }
+.line,#summary { text-wrap:balance }
+.line { border-top:.5cqw dotted #d7a284; padding:1.7cqw 0; font-size:4.5cqw }
+.line b { display:block; color:#994634; font-size:3.65cqw; margin-bottom:.5cqw }
+#summary { padding:2.4cqw; background:#ffe0a3; border-radius:1.5cqw; font-size:4.3cqw }
+#hint { font-size:3.9cqw; line-height:1.45; margin:1.8cqw 0 .3cqw; text-shadow:0 .5cqw #211437 }
+#hint strong { color:#ffeb90; font-size:4.45cqw }
+#play { pointer-events:none; display:flex; justify-content:space-between; padding:3cqw 5cqw; font-variant-numeric:tabular-nums; font-size:5cqw }
+#points { color:#ffe476 }
+#tip { position:absolute; width:100%; left:0; bottom:4%; font-size:4cqw; text-shadow:0 .5cqw #211437 }
+#over { padding-top:34cqw; gap:3.8cqw }
+#score { font:1000 13cqw monospace; color:#963e58; display:block; margin:-1cqw 0 2cqw }
+#rank { display:block; color:#603585; font-size:5.4cqw; margin-top:1cqw }
+#double { background:#116667 }
+#home { min-height:8cqw; color:#ffe9aa }
+</style>
+</head>
+<body>
+<main>
+  <div id="stage">
+    <canvas id="sky"></canvas>
+    <section id="title">
+      <div id="langs">
+        <button data-lang="ko">KO</button><button data-lang="en">EN</button><button data-lang="ru">RU</button>
+      </div>
+      <h1><span data-i18n="today"></span><span data-i18n="duck"></span></h1>
+      <p id="guide"><b data-i18n="intro"></b><br><span data-i18n="goal"></span></p>
+      <button class="action primary" id="start" disabled></button>
+    </section>
+    <section id="pick" hidden>
+      <h2 data-i18n="pick"></h2>
+      <div id="deck"><button>Ⅰ</button><button>Ⅱ</button><button>Ⅲ</button></div>
+      <p data-i18n="daily"></p>
+    </section>
+    <section class="stack" id="fortune" hidden>
+      <div class="paper">
+        <span id="date"></span>
+        <h2 id="heading"></h2>
+        <p class="line"><b data-i18n="item"></b><span id="item"></span></p>
+        <p class="line"><b data-i18n="visitor"></b><span id="visitor"></span></p>
+        <p id="summary"></p>
+      </div>
+      <button class="action" id="extra" data-i18n="extra"></button>
+      <button class="action" id="tomorrow" data-i18n="tomorrow"></button>
+      <button class="action" id="back" data-i18n="back" hidden></button>
+      <button class="action" id="share" data-i18n="share"></button>
+      <p id="hint"><strong data-i18n="catch"></strong><br><span data-i18n="drag"></span></p>
+      <button class="action primary" id="begin" data-i18n="begin"></button>
+    </section>
+    <section id="play" hidden>
+      <b id="points"></b><b id="clock"></b>
+      <p id="tip" data-i18n="drag"></p>
+    </section>
+    <section class="stack" id="over" hidden>
+      <div class="paper">
+        <h2 data-i18n="luck"></h2><b id="score"></b>
+        <p class="line"><span id="days"></span><strong id="rank"></strong></p>
+      </div>
+      <button class="action" id="double" data-i18n="double"></button>
+      <button class="action" id="send" data-i18n="share"></button>
+      <button class="action primary" id="again" data-i18n="again"></button>
+      <button id="home" data-i18n="home"></button>
+    </section>
+  </div>
+</main>
+<script>
+// engine/i18n.js
+(() => {
+  'use strict';
+  const PM = window.PM ||= {};
+  const messages = {
+    ko: {
+      ad: '광고 (모형) · 광고 없이 보상을 받았어요!',
+      tip: '⭐ {stars} Stars 후원 (모형) · 실제 결제는 없어요.',
+      copied: '공유 문구를 복사했어요!', copy: '공유할 문구를 복사하세요.'
+    },
+    en: {
+      ad: 'Ad (mock) · Reward granted without an ad!',
+      tip: '⭐ {stars} Stars (mock) · No payment made.',
+      copied: 'Score copied!', copy: 'Copy your score to share it.'
+    },
+    ru: {
+      ad: 'Реклама (макет) · Награда без рекламы!',
+      tip: '⭐ {stars} Stars (макет) · Без оплаты.',
+      copied: 'Результат скопирован!', copy: 'Скопируйте результат.'
+    }
+  };
+  const supported = code => {
+    const lang = String(code || '').toLowerCase().split(/[-_]/)[0];
+    return ['ko', 'en', 'ru'].includes(lang) ? lang : null;
+  };
+  let lang = 'en';
+  PM.i18n = {
+    init(strings, platformLang) {
+      for (const key of Object.keys(messages)) Object.assign(messages[key], strings[key]);
+      const query = new URLSearchParams(location.search).get('lang');
+      this.set(supported(query) || supported(platformLang) || supported(navigator.language) || 'en');
+    },
+    set(code) {
+      lang = supported(code) || lang;
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = this.t(el.dataset.i18n);
+      });
+      document.querySelectorAll('[data-lang]').forEach(el => {
+        el.setAttribute('aria-pressed', String(el.dataset.lang === lang));
+      });
+    },
+    get lang() { return lang; },
+    t(key, values = {}) {
+      const template = messages[lang][key] ?? messages.en[key] ?? key;
+      return template.replace(/\{(\w+)\}/g, (match, name) => values[name] ?? match);
+    }
+  };
+})();
+</script>
+<script>
+// engine/platform.js
+(() => {
+  'use strict';
+  const PM = window.PM ||= {};
+  PM.adapters = {};
+  let timer;
+  PM.toast = text => {
+    let el = document.getElementById('toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'toast';
+      el.setAttribute('role', 'status');
+      Object.assign(el.style, {
+        position: 'fixed', zIndex: 100, bottom: '12%', left: '50%', transform: 'translateX(-50%)',
+        width: 'max-content', maxWidth: '80vw', padding: '10px 16px', borderRadius: '10px',
+        background: '#151730', color: '#fff6d3', border: '1px solid #767ab5',
+        textAlign: 'center', font: 'bold 14px system-ui', pointerEvents: 'none'
+      });
+      document.body.appendChild(el);
+    }
+    el.textContent = text;
+    el.hidden = false;
+    clearTimeout(timer);
+    timer = setTimeout(() => { el.hidden = true; }, 1700);
+  };
+
+  // Resolve only after the adapter scripts have loaded. All hosts share the same mocks.
+  function detect() {
+    const web = PM.adapters.web();
+    const tg = window.Telegram?.WebApp;
+    const toss = window.AppsInToss || window.AppsInTossSDK || window.TossSDK || window.Toss;
+    const platform = tg?.initData && PM.adapters.tma ? PM.adapters.tma(web, tg)
+      : toss && PM.adapters.toss ? PM.adapters.toss(web, toss) : web;
+    return Object.assign(platform, {
+      async showRewardedAd() {
+        PM.toast(PM.i18n.t('ad'));
+        return true;
+      },
+      async donate(stars) {
+        PM.toast(PM.i18n.t('tip', { stars }));
+        return true;
+      }
+    });
+  }
+  let instance;
+  Object.defineProperty(PM, 'platform', { get: () => instance ||= detect() });
+})();
+</script>
+<script>
+// engine/platform-web.js
+(() => {
+  'use strict';
+  window.PM.adapters.web = () => {
+    const memory = new Map();
+    return {
+      name: 'web',
+      lang: navigator.language,
+      theme: { colorScheme: window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light' },
+      ready() {},
+      setBack() {},
+      haptic(kind = 'tap') {
+        try { navigator.vibrate?.(kind === 'hit' ? 40 : kind === 'win' ? [15, 30, 20] : 7); } catch {}
+      },
+      storage: {
+        async get(key) {
+          try { return localStorage.getItem(key) ?? memory.get(key) ?? null; }
+          catch { return memory.get(key) ?? null; }
+        },
+        async set(key, value) {
+          memory.set(key, String(value));
+          try { localStorage.setItem(key, String(value)); } catch {}
+        }
+      },
+      async share(text) {
+        if (navigator.share) {
+          try { await navigator.share({ text }); return true; }
+          catch (err) { if (err.name === 'AbortError') return false; }
+        }
+        try {
+          await navigator.clipboard.writeText(text);
+          PM.toast(PM.i18n.t('copied'));
+          return true;
+        } catch {
+          window.prompt(PM.i18n.t('copy'), text);
+          return false;
+        }
+      }
+    };
+  };
+})();
+</script>
+<script>
+// engine/platform-tma.js
+(() => {
+  'use strict';
+  window.PM.adapters.tma = (web, tg) => {
+    if (!tg?.initData) return web;
+    let back;
+    // Older clients can lack an API or never invoke its callback.
+    function cloud(method, ...args) {
+      return new Promise(resolve => {
+        const timeout = setTimeout(() => resolve(null), 1500);
+        const done = (error, value) => {
+          clearTimeout(timeout);
+          resolve(error ? null : value);
+        };
+        try {
+          if (tg.CloudStorage?.[method]) tg.CloudStorage[method](...args, done);
+          else done(true);
+        } catch { done(true); }
+      });
+    }
+    return {
+      ...web,
+      name: 'tma',
+      lang: tg.initDataUnsafe?.user?.language_code,
+      theme: { ...tg.themeParams, colorScheme: tg.colorScheme || web.theme.colorScheme },
+      ready() {
+        try { tg.ready?.(); tg.expand?.(); } catch {}
+        try { tg.BackButton?.onClick(() => back?.()); } catch {}
+        try { tg.onEvent?.('viewportChanged', () => window.dispatchEvent(new Event('resize'))); } catch {}
+      },
+      setBack(fn) {
+        back = fn;
+        try { if (fn) tg.BackButton?.show(); else tg.BackButton?.hide(); } catch {}
+      },
+      haptic(kind = 'tap') {
+        try {
+          if (kind === 'hit') tg.HapticFeedback.impactOccurred('heavy');
+          else if (kind === 'win') tg.HapticFeedback.notificationOccurred('success');
+          else tg.HapticFeedback.selectionChanged();
+        } catch { web.haptic(kind); }
+      },
+      storage: {
+        async get(key) {
+          const value = await cloud('getItem', key);
+          return value || web.storage.get(key);
+        },
+        async set(key, value) {
+          await web.storage.set(key, value);
+          await cloud('setItem', key, String(value));
+        }
+      }
+    };
+  };
+})();
+</script>
+<script>
+// engine/platform-toss.js
+(() => {
+  'use strict';
+  // No SDK calls until integration is approved.
+  window.PM.adapters.toss = (web, sdk) => sdk ? {
+    ...web,
+    name: 'toss',
+    lang: sdk.language || sdk.locale || 'ko',
+    theme: { ...web.theme, ...sdk.theme }
+  } : web;
+})();
+</script>
+<script>
+// engine/sprite.js
+(() => {
+  'use strict';
+  const PM = window.PM ||= {};
+  // Rasterize once. Sprite coordinates are centered, dimensions are logical pixels.
+  PM.sprite = (rows, palette) => {
+    const image = document.createElement('canvas');
+    const w = image.width = Math.max(...rows.map(row => row.length));
+    const h = image.height = rows.length;
+    const pen = image.getContext('2d');
+    rows.forEach((row, y) => [...row].forEach((key, x) => {
+      if (key === '.') return;
+      if (!palette[key]) throw new Error('Missing sprite color ' + key);
+      pen.fillStyle = palette[key];
+      pen.fillRect(x, y, 1, 1);
+    }));
+    return {
+      w, h,
+      draw(ctx, x, y, scale = 1, flip = false) {
+        const width = Math.round(w * scale), height = Math.round(h * scale);
+        const left = Math.round(x - width / 2), top = Math.round(y - height / 2);
+        if (flip) {
+          ctx.save();
+          ctx.translate(left + width, top);
+          ctx.scale(-1, 1);
+          ctx.drawImage(image, 0, 0, width, height);
+          ctx.restore();
+        } else ctx.drawImage(image, left, top, width, height);
+      }
+    };
+  };
+  const heart = [
+    '..kkk..kkk..',
+    '.krrrkkrrrk.',
+    'krwwrrrrrrrk',
+    'krwrrrrrrrrk',
+    'krrrrrrrrrrk',
+    'ksrrrrrrrrsk',
+    '.ksrrrrrrsk.',
+    '..ksrrrrsk..',
+    '...ksrrsk...',
+    '....kssk....',
+    '.....kk.....'
+  ];
+  PM.heart = PM.sprite(heart, { k:'#180f32', r:'#ff6682', s:'#cf3f73', w:'#fff3ca' });
+  PM.emptyHeart = PM.sprite(heart, { k:'#100e27', r:'#404064', s:'#313255', w:'#63648e' });
+})();
+</script>
+<script>
+// engine/core.js
+(() => {
+  'use strict';
+  const PM = window.PM ||= {};
+  const clamp = PM.clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+  const step = 1 / 60;
+  let audio;
+  PM.sound = {
+    unlock() {
+      try {
+        audio ||= new (window.AudioContext || window.webkitAudioContext)();
+        if (audio.state === 'suspended') audio.resume().catch(() => {});
+      } catch {}
+    },
+    beep(from, to, duration = 0.09, type = 'square', volume = 0.035) {
+      if (audio?.state !== 'running') return;
+      const osc = audio.createOscillator(), amp = audio.createGain(), now = audio.currentTime;
+      osc.type = type;
+      osc.frequency.setValueAtTime(from, now);
+      osc.frequency.exponentialRampToValueAtTime(to, now + duration);
+      amp.gain.setValueAtTime(0, now);
+      amp.gain.linearRampToValueAtTime(volume, now + 0.008);
+      amp.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(amp).connect(audio.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+  };
+
+  PM.createGame = (canvas, { width = 180, height = 320, maxHP = 3, invulnerability = 1.2 } = {}) => {
+    const stage = canvas.parentElement;
+    canvas.width = width;
+    canvas.height = height;
+    Object.assign(canvas.style, { display:'block', width:'100%', height:'100%',
+      imageRendering:'pixelated', touchAction:'none' });
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    const pointers = new Map();
+    let stick = null, controls;
+    function release() {
+      pointers.clear();
+      stick = null;
+    }
+    function resize() {
+      const area = stage.parentElement;
+      const ratio = Math.min(480 / width, area.clientWidth / width, area.clientHeight / height);
+      // Only shrink below 1x if the logical screen itself cannot fit.
+      const scale = Math.floor(ratio) || ratio;
+      Object.assign(stage.style, { width: width * scale + 'px', height: height * scale + 'px',
+        position:'relative', margin:'auto' });
+      release();
+    }
+    resize();
+    window.addEventListener('resize', resize);
+    window.addEventListener('blur', release);
+    function fromScreen(x, y) {
+      const rect = canvas.getBoundingClientRect();
+      return { x:(x - rect.left) * width / rect.width, y:(y - rect.top) * height / rect.height };
+    }
+    function toScreen({ x, y, r }) {
+      const rect = canvas.getBoundingClientRect();
+      return { x:rect.left + x * rect.width / width, y:rect.top + y * rect.height / height,
+        r:r * rect.width / width };
+    }
+    canvas.addEventListener('pointerdown', e => {
+      if (!controls || e.button !== 0) return;
+      PM.sound.unlock();
+      const p = { x:e.clientX, y:e.clientY, lastX:e.clientX, lastY:e.clientY, moved:false };
+      pointers.set(e.pointerId, p);
+      stick ||= p;
+      canvas.setPointerCapture?.(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', e => {
+      const p = pointers.get(e.pointerId);
+      if (!p || !controls) return;
+      // A tap on the illuminated target must not move the beam before hit testing.
+      if (!p.moved && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 6) return;
+      p.moved = true;
+      if (p !== stick) return;
+      const { target, bounds = [0, 0, width, height], gain = 1.2, offset = 80 } = controls;
+      const ratio = width / canvas.getBoundingClientRect().width;
+      const limit = fromScreen(e.clientX, e.clientY - offset).y;
+      target.x = clamp(target.x + (e.clientX - p.lastX) * ratio * gain, bounds[0], bounds[2]);
+      target.y = clamp(Math.min(limit, target.y + (e.clientY - p.lastY) * ratio * gain), bounds[1], bounds[3]);
+      p.lastX = e.clientX;
+      p.lastY = e.clientY;
+    });
+    function up(e) {
+      const p = pointers.get(e.pointerId);
+      if (!p) return;
+      pointers.delete(e.pointerId);
+      if (p === stick) stick = null;
+      if (e.type === 'pointerup' && !p.moved && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 6) {
+        const point = fromScreen(e.clientX, e.clientY);
+        controls?.tap?.(point.x, point.y);
+      }
+    }
+    for (const event of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(event, up);
+    function joystick() {
+      const base = stick ? fromScreen(stick.x, stick.y) : { x:width / 2, y:height - 34 };
+      const tip = stick ? fromScreen(stick.lastX, stick.lastY) : base;
+      const dx = tip.x - base.x, dy = tip.y - base.y;
+      const factor = Math.min(1, 22 / (Math.hypot(dx, dy) || 1));
+      ctx.save();
+      ctx.globalAlpha = stick ? 0.4 : 0.19;
+      ctx.strokeStyle = ctx.fillStyle = '#fffde4';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(base.x, base.y, 22, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(base.x + dx * factor, base.y + dy * factor, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    let hp = maxHP, inv = 0, shake = 0, particles = [];
+    function reset() {
+      hp = maxHP;
+      inv = shake = 0;
+      particles = [];
+      release();
+    }
+    function hit() {
+      if (inv > 0 || hp <= 0) return false;
+      hp--;
+      inv = invulnerability;
+      shake = 0.28;
+      PM.platform.haptic('hit');
+      PM.sound.beep(190, 50, 0.25);
+      return true;
+    }
+    function burst(x, y, text, color = '#ffde74') {
+      for (let i = 0; i < 9; i++) {
+        const a = i * Math.PI * 2 / 9, speed = 20 + Math.random() * 30;
+        particles.push({ x,y, vx:Math.cos(a)*speed, vy:Math.sin(a)*speed - 14,
+          life:0.42, color:i % 2 ? color : '#fffbd8' });
+      }
+      if (text) particles.push({ x:clamp(x, 26, width - 26), y:y - 8, vx:0, vy:-26, life:0.75, text, color });
+    }
+    function tick() {
+      inv = Math.max(0, inv - step);
+      shake = Math.max(0, shake - step);
+      particles = particles.filter(p => {
+        p.x += p.vx * step;
+        p.y += p.vy * step;
+        if (!p.text) p.vy += 95 * step;
+        p.life -= step;
+        return p.life > 0;
+      });
+    }
+    function effects() {
+      ctx.save();
+      ctx.font = '900 10px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#161230';
+      for (const p of particles) {
+        ctx.globalAlpha = Math.min(1, p.life * 5);
+        ctx.fillStyle = p.color;
+        const x = Math.round(p.x), y = Math.round(p.y);
+        if (p.text) {
+          ctx.strokeText(p.text, x, y);
+          ctx.fillText(p.text, x, y);
+        } else ctx.fillRect(x, y, 2, 2);
+      }
+      ctx.restore();
+    }
+    function run(update, render) {
+      let last, buffer = 0;
+      document.addEventListener('visibilitychange', () => {
+        last = undefined;
+        release();
+      });
+      function frame(now) {
+        if (!document.hidden) {
+          buffer += Math.min(0.25, (now - (last ?? now)) / 1000);
+          while (buffer >= step) {
+            tick();
+            update(step);
+            buffer -= step;
+          }
+          ctx.save();
+          if (shake > 0) {
+            const jitter = () => Math.round((Math.random() - 0.5) * 16 * shake);
+            ctx.translate(jitter(), jitter());
+          }
+          render(ctx, now / 1000);
+          effects();
+          if (controls) joystick();
+          ctx.restore();
+        }
+        last = now;
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+    return {
+      width, height, ctx, run, fromScreen, toScreen, reset, hit, burst,
+      input(config) { release(); controls = config; },
+      get hp() { return hp; },
+      get invincible() { return inv > 0; },
+      get blink() { return inv > 0 && Math.floor(inv * 10) % 2 === 0; },
+      hearts(x, y) {
+        for (let i = 0; i < maxHP; i++) {
+          (i < hp ? PM.heart : PM.emptyHeart).draw(ctx, x + i * 14, y);
+        }
+      }
+    };
+  };
+})();
+</script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const { sprite, platform, sound, i18n, clamp } = PM;
+  const { t } = i18n;
+  const game = PM.createGame($('sky'));
+  const { width:W, height:H } = game;
+  i18n.init({
+    ko: {
+      title:'오늘의 운세 오리', today:'오늘의', duck:'운세 오리', intro:'오리가 봐 주는 오늘의 운세', goal:'카드를 뽑고 네잎클로버를 받아요!',
+      start:'카드 뽑기', read:'오늘의 카드 보기', pick:'한 장만 골라 봐, 꽥!', daily:'하루에 한 번, 서울 자정에 새 카드!',
+      main:'오늘의 운세', bonus:'덤으로 한 장', preview:'내일의 운세', item:'행운 물건', visitor:'행운의 방향 · 귀인',
+      extra:'운세 하나 더 보기 (광고 모형)', tomorrow:'내일 운세 미리 보기 · ⭐ 5 (모형)', back:'오늘의 운세로 돌아가기',
+      share:'운세 공유', catch:'떨어지는 네잎클로버 받기 · 20초', drag:'끌어서 이동 · 클로버 +10 · 젖은 양말 −5',
+      begin:'행운 모으기', luck:'행운 점수', days:'연속 출석 {n}일', double:'행운 점수 2배 (광고 모형)', again:'다시 받기', home:'처음으로',
+      rank1:'갓 깬 오리', rank3:'연못 단골', rank7:'클로버 수집가', rank14:'수정구 감별사', rank30:'대마법사 꽥'
+    },
+    en: {
+      title:'Daily Fortune Duck', today:'Daily', duck:'Fortune Duck', intro:'A little wisdom from a duck', goal:'Pick a card and catch four-leaf clovers!',
+      start:'Draw a card', read:'See today’s card', pick:'Pick one, quack!', daily:'One card a day. New at midnight in Seoul!',
+      main:'Today’s fortune', bonus:'Bonus fortune', preview:'Tomorrow’s fortune', item:'Lucky item', visitor:'Direction · Lucky visitor',
+      extra:'One more fortune (mock ad)', tomorrow:'Peek at tomorrow · ⭐ 5 (mock)', back:'Back to today’s fortune',
+      share:'Share fortune', catch:'Catch four-leaf clovers · 20s', drag:'Drag to move · Clover +10 · Wet sock −5',
+      begin:'Catch some luck', luck:'Luck score', days:'Daily streak · {n}', double:'Double your luck (mock ad)', again:'Play again', home:'Back to title',
+      rank1:'Fresh Hatchling', rank3:'Pond Regular', rank7:'Clover Collector', rank14:'Crystal Ball Inspector', rank30:'Archmage Quack',
+      copied:'Fortune copied!', copy:'Copy your fortune to share it.'
+    },
+    ru: {
+      title:'Утка-гадалка', today:'Прогноз дня', duck:'Утка-гадалка', intro:'Что нагадает утка сегодня?', goal:'Выбери карту и лови клевер!',
+      start:'Вытянуть карту', read:'Карта дня', pick:'Выбери карту, кря!', daily:'Новая карта в полночь по Сеулу!',
+      main:'Карта дня', bonus:'Бонусная карта', preview:'Карта на завтра', item:'Предмет на удачу', visitor:'Откуда ждать помощника',
+      extra:'Ещё одна карта (макет рекламы)', tomorrow:'Карта на завтра · ⭐ 5 (макет)', back:'К карте дня',
+      share:'Поделиться прогнозом', catch:'Лови четырёхлистники · 20 с', drag:'Веди пальцем · Клевер +10 · Мокрый носок −5',
+      begin:'Ловить удачу', luck:'Очки удачи', days:'Дней подряд — {n}', double:'Удвоить очки (макет рекламы)', again:'Ещё раз', home:'В меню',
+      rank1:'Утёнок', rank3:'Завсегдатай пруда', rank7:'Собиратель клевера', rank14:'Знаток хрустальных шаров', rank30:'Архимаг Кря',
+      copied:'Прогноз скопирован!', copy:'Скопируйте прогноз.'
+    }
+  }, platform.lang);
+
+  // Each row describes one prediction in ko, en and ru, in that order.
+  const items = [
+    ['젖은 양말','A wet sock','Мокрый носок'],
+    ['뚜껑 없는 펜','A capless pen','Ручка без колпачка'],
+    ['코끼리 모양 구름','An elephant-shaped cloud','Облако в форме слона'],
+    ['두 번 접은 냅킨','A twice-folded napkin','Салфетка, сложенная вчетверо'],
+    ['어제의 빵 부스러기','Yesterday’s breadcrumb','Вчерашняя хлебная крошка'],
+    ['짝짝이 장갑','Mismatched gloves','Непарные перчатки'],
+    ['잠옷 입은 오이','A cucumber in pajamas','Огурец в пижаме'],
+    ['고무 오리의 여권','A rubber duck’s passport','Паспорт резиновой уточки'],
+    ['반짝이는 병뚜껑','A shiny bottle cap','Блестящая крышка от бутылки'],
+    ['구겨진 영수증','A crumpled receipt','Мятый чек'],
+    ['눈썹 그린 달걀','An egg with eyebrows','Яйцо с бровями'],
+    ['주머니 속 모래 한 알','A grain of pocket sand','Песчинка в кармане'],
+    ['한 칸 남은 뽁뽁이','Bubble wrap with one bubble left','Плёнка с последним пузырьком'],
+    ['지우개 가루 한 뭉치','A pile of eraser crumbs','Горка крошек от ластика'],
+    ['가장 작은 티스푼','The tiniest teaspoon','Самая маленькая ложечка'],
+    ['휘어진 클립','A bent paper clip','Погнутая скрепка'],
+    ['당근 모양 자석','A carrot magnet','Магнит в виде морковки'],
+    ['동그란 얼음 한 알','A little ball of ice','Ледяной шарик'],
+    ['꼬리 달린 책갈피','A bookmark with a tail','Закладка с хвостом'],
+    ['바삭한 토스트 모서리','A crispy corner of toast','Хрустящий уголок тоста']
+  ];
+  const visitors = [
+    ['동쪽에서 귀인이 옵니다. 아마 택배 기사님.','From the east comes a hero. Probably the courier.','С востока спешит герой. Скорее всего, курьер.'],
+    ['서쪽에서 앞머리 있는 알파카가 와요.','An alpaca with bangs trots in from the west.','С запада бежит альпака с чёлкой.'],
+    ['남쪽에서 냅킨을 챙긴 친구가 옵니다.','A friend with spare napkins arrives from the south.','С юга придёт друг с запасом салфеток.'],
+    ['북쪽에서 길을 잘 아는 펭귄이 와요.','A penguin with a map waddles in from the north.','С севера приковыляет пингвин с картой.'],
+    ['북동쪽에서 우산 쓴 개구리가 폴짝!','A frog with an umbrella hops in from the northeast.','С северо-востока прискачет лягушка с зонтом.'],
+    ['남서쪽에서 귤 까는 달인이 옵니다.','A master tangerine peeler arrives from the southwest.','С юго-запада придёт мастер чистки мандаринов.'],
+    ['북서쪽에서 수염 난 물개가 손을 흔들어요.','A whiskered seal waves from the northwest.','С северо-запада машет ластой усатый тюлень.'],
+    ['남동쪽에서 종이비행기 조종사가 날아와요.','A paper plane pilot flies in from the southeast.','С юго-востока летит пилот бумажного самолёта.'],
+    ['왼쪽에서 가방을 들어 줄 문어가 와요.','An octopus on the left offers to carry your bags.','Осьминог слева поможет донести сумки.'],
+    ['오른쪽에서 박수 치는 수달이 나타나요.','An otter applauds you from the right.','Справа тебе аплодирует выдра.'],
+    ['정면에서 엘리베이터를 잡아 줄 이웃이 와요.','Straight ahead, a neighbor holds the elevator.','Прямо впереди сосед придержит лифт.'],
+    ['뒤쪽에서 잊은 가사를 알려 줄 앵무새가 와요.','A parrot behind you knows the missing lyric.','Попугай позади подскажет слова песни.'],
+    ['위에서 솜사탕 장수 구름이 내려와요.','A cloud selling cotton candy floats down from above.','Сверху спустится облако со сладкой ватой.'],
+    ['발밑에서 단추를 찾아 줄 개미가 나와요.','An ant at your feet finds a lost button.','Под ногами муравей найдёт пропавшую пуговицу.'],
+    ['창가 쪽에서 모자 쓴 참새가 인사해요.','A sparrow in a hat says hi from the window.','У окна поздоровается воробей в шляпе.'],
+    ['부엌 쪽에서 간식 담당 햄스터가 와요.','The snack hamster arrives from the kitchen.','Из кухни придёт хомяк, ответственный за закуски.'],
+    ['문 쪽에서 열쇠 찾기 챔피언이 옵니다.','A champion key finder appears by the door.','У двери появится чемпион по поиску ключей.'],
+    ['소파 쪽에서 리모컨 관리인 고양이가 와요.','The cat in charge of the remote comes from the sofa.','С дивана спрыгнет кот, хранитель пульта.'],
+    ['그늘 쪽에서 부채 든 토끼가 깡충!','A rabbit with a fan hops out of the shade.','Из тени выпрыгнет кролик с веером.'],
+    ['햇빛 쪽에서 돋보기를 든 탐정 오리가 와요.','Duck Detective steps out of the sun with a magnifier.','Со стороны солнца идёт утка-сыщик с лупой.']
+  ];
+  const summaries = [
+    ['오늘은 식빵이 딱 맞게 구워지는 날!','Today the toast comes out just right!','Сегодня тост подрумянится в самый раз!'],
+    ['비둘기 회의에서 만장일치로 인기인 선정!','The pigeons voted you most popular. Unanimously!','Голуби единогласно выбрали тебя любимцем дня!'],
+    ['노래를 흥얼거리면 냉장고가 화음을 넣어요.','Hum a tune and the fridge sings harmony.','Стоит запеть, и холодильник подхватит.'],
+    ['오늘따라 스티커가 한 번에 떨어져요.','Stickers peel off in one perfect piece today.','Сегодня наклейки отклеиваются целиком.'],
+    ['구름 하나가 몰래 당신을 따라 그려요.','A cloud is quietly copying your silhouette.','Одно облако тайком повторяет твой силуэт.'],
+    ['신발끈 리본이 유난히 대칭이에요.','Your shoelace bows are oddly symmetrical.','Бантики на шнурках на удивление ровные.'],
+    ['오늘의 효과음은 뽀득뽀득!','Your sound effect today is squeak-squeak!','Звук дня — скрип-скрип!'],
+    ['거울 속 오리가 먼저 윙크할지도 몰라요.','The duck in the mirror might wink first.','Утка в зеркале может подмигнуть первой.'],
+    ['주머니에 넣은 손이 간식을 발견해요.','Your hand discovers a snack in your pocket.','В кармане найдётся угощение.'],
+    ['오늘은 뚜껑과 통이 한 번에 짝을 찾아요.','Every lid finds its container on the first try.','Каждая крышка сразу найдёт свой контейнер.'],
+    ['의자 돌리기 대회에선 이미 우승한 기분!','You feel like a swivel chair champion!','Настроение чемпиона по вращению на стуле!'],
+    ['빈 상자에 고양이가 입주할 예정이에요.','A cat is moving into an empty box today.','Сегодня в пустую коробку заселится кот.'],
+    ['오늘의 하늘은 오리 눈높이에서 최고예요.','The sky looks best from duck height today.','Сегодня на небо лучше всего смотреть с высоты утки.'],
+    ['반짝이는 건 별일까요, 숟가락일까요?','Is that glint a star or a spoon?','Что там блестит — звезда или ложка?'],
+    ['마지막 퍼즐 조각이 자진 출두합니다.','The last puzzle piece turns itself in.','Последняя деталь пазла объявится сама.'],
+    ['팝콘 한 알이 유독 높이 뛰어요.','One kernel of popcorn jumps extra high.','Одно зёрнышко попкорна прыгнет выше всех.'],
+    ['이불 속에서 작은 공화국이 탄생해요.','A tiny republic springs up under your blanket.','Под одеялом появится крошечная республика.'],
+    ['오늘은 그림자도 춤에 소질이 있어요.','Even your shadow has dance moves today.','Сегодня даже твоя тень отлично танцует.'],
+    ['비눗방울 하나에 무지개가 두 개!','Two rainbows fit inside one soap bubble!','В одном мыльном пузыре целых две радуги!'],
+    ['오리 번역기 기준, 오늘은 꽥 중의 꽥!','In duck terms, today is the quack of all quacks!','На утином языке сегодня кря из всех кря!']
+  ];
+
+  const DAY = 86400000;
+  const seoulDay = () => Math.floor((Date.now() + 9*3600000) / DAY);
+  const iso = d => new Date(d*DAY).toISOString().slice(0,10);
+  const bounds = [12,52,W-12,253];
+  const player = {x:90,y:226,r:13};
+  const drops = [];
+  let state = 'title', view = 'main', user, key, day, streak = 0, picked = null;
+  let seed, ticks = 0, score = 0, nextDrop = 0, doubled = false, flipTicks = 0;
+
+  function hash(text) {
+    let n = 2166136261;
+    for (const ch of text) n = Math.imul(n ^ ch.charCodeAt(0), 16777619);
+    return n >>> 0;
+  }
+  function fortune() {
+    const d = day + Number(view === 'preview');
+    const n = view === 'main' ? seed : hash(user + '/' + iso(d));
+    const lang = ['ko','en','ru'].indexOf(i18n.lang);
+    const bonus = view === 'bonus' ? 1 : 0;
+    // Alternate halves of each pair so consecutive days never repeat an item.
+    return {
+      item:items[2*((n%10 + bonus)%10) + d%2][lang],
+      visitor:visitors[(Math.floor(n/10) + 7*bonus)%20][lang],
+      summary:summaries[(Math.floor(n/200) + 11*bonus)%20][lang]
+    };
+  }
+  function save() {
+    return platform.storage.set(key,JSON.stringify({date:iso(day),streak,picked}));
+  }
+  function visit(previous) {
+    day = seoulDay();
+    seed = hash(user + '/' + iso(day));
+    const same = previous?.date === iso(day);
+    const count = Number.isSafeInteger(previous?.streak) && previous.streak > 0 ? previous.streak : 0;
+    streak = same ? count || 1 : previous?.date === iso(day-1) ? count+1 : 1;
+    picked = same && [0,1,2].includes(previous.picked) ? previous.picked : null;
+    if (!same) return save();
+  }
+  async function init() {
+    const id = window.Telegram?.WebApp?.initDataUnsafe?.user?.id;
+    if (id != null) user = 'tg_' + id;
+    else {
+      user = await platform.storage.get('duck_guest');
+      if (!user) {
+        user = 'guest_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+        await platform.storage.set('duck_guest',user);
+      }
+    }
+    key = 'duck_visit_' + user;
+    let previous;
+    try { previous = JSON.parse(await platform.storage.get(key)); } catch {}
+    await visit(previous);
+    $('start').disabled = false;
+    show('title');
+    window.__game = api;
+  }
+  function rollover() {
+    if (day == null || day === seoulDay()) return false;
+    visit({date:iso(day),streak,picked});
+    show('title');
+    return true;
+  }
+  function language(code) {
+    i18n.set(code);
+    document.title = t('title');
+    $('start').textContent = t(picked === null ? 'start' : 'read');
+  }
+  function show(next) {
+    state = next;
+    for (const name of ['title','pick','fortune','play','over']) $(name).hidden = name !== next;
+    $('deck').hidden = !!flipTicks;
+    game.input(next === 'play' ? {target:player,bounds,offset:80} : null);
+    platform.setBack(next === 'title' ? null : home);
+    if (next === 'title') language(i18n.lang);
+  }
+  function home() {
+    game.reset();
+    flipTicks = 0;
+    view = 'main';
+    rollover();
+    show('title');
+  }
+  function start() {
+    rollover();
+    sound.unlock();
+    platform.haptic();
+    if (picked === null) show('pick');
+    else read();
+  }
+  function pickCard(i) {
+    if (state !== 'pick' || flipTicks || ![0,1,2].includes(i)) return;
+    rollover();
+    picked = i;
+    save();
+    flipTicks = 30;
+    show('pick');
+    sound.beep(370,880,.18);
+    platform.haptic();
+  }
+  function read(which = 'main') {
+    view = which;
+    flipTicks = 0;
+    show('fortune');
+    $('date').textContent = '✦  ' + iso(day + Number(view === 'preview')) + '  ✦';
+    $('heading').textContent = t(view);
+    for (const [k,value] of Object.entries(fortune())) $(k).textContent = value;
+    $('extra').hidden = $('tomorrow').hidden = view !== 'main';
+    $('back').hidden = view === 'main';
+  }
+  function share() {
+    const f = fortune();
+    const lines = [t('title'),t(view) + ' · ' + iso(day + Number(view === 'preview')),
+      t('item') + ' · ' + f.item,t('visitor') + ' · ' + f.visitor,f.summary];
+    if (state === 'over') lines.push(t('luck') + ' ' + score + ' · ' + $('rank').textContent);
+    platform.share(lines.join('\n'));
+  }
+  // Keep the drop sequence independent of random numbers consumed by particles.
+  let dropSeed;
+  function randomDrop() {
+    dropSeed = (Math.imul(dropSeed,1664525)+1013904223) >>> 0;
+    return dropSeed / 4294967296;
+  }
+  function begin() {
+    dropSeed = Math.floor(Math.random()*4294967296);
+    game.reset();
+    view = 'main';
+    ticks = score = nextDrop = 0;
+    doubled = false;
+    drops.length = 0;
+    Object.assign(player,{x:90,y:226});
+    show('play');
+    hud();
+  }
+  function hud() {
+    $('points').textContent = '+ ' + score;
+    $('clock').textContent = Math.ceil((1200-ticks)/60) + ' s';
+    $('tip').hidden = ticks >= 270;
+  }
+  function finish() {
+    show('over');
+    $('score').textContent = score;
+    $('double').hidden = doubled || !score;
+    $('days').textContent = t('days',{n:streak});
+    $('rank').textContent = t('rank' + [30,14,7,3,1].find(n=>streak>=n));
+    platform.haptic('win');
+    sound.beep(490,980,.24);
+  }
+  function spawn() {
+    const ramp = clamp((ticks-300)/900,0,1);
+    const sock = ticks >= 300 && randomDrop() < .13 + ramp*.07;
+    const x = ticks === 0 ? 90 : ticks < 300 ? 58+64*randomDrop() : 12+156*randomDrop();
+    const vy = 89 + ramp*77 + randomDrop()*15;
+    // Give the last drops time to reach the duck's starting row.
+    if (ticks + 60*210/vy < 1200) drops.push({x,y:16,vy,sock,r:sock?5:10});
+    nextDrop = ticks + Math.round(49-28*ramp);
+  }
+  function update(dt) {
+    if (state === 'pick' && flipTicks && !--flipTicks) read();
+    if (state !== 'play') return;
+    if (ticks === nextDrop) spawn();
+    for (let i=drops.length-1;i>=0;i--) {
+      const a = drops[i];
+      a.y += dt*a.vy;
+      if (a.y > H+10) { drops.splice(i,1); continue; }
+      const radius = (a.sock ? 7 : player.r) + a.r;
+      if (Math.hypot(a.x-player.x,a.y-player.y) > radius) continue;
+      drops.splice(i,1);
+      const delta = a.sock ? -Math.min(5,score) : 10;
+      score += delta;
+      game.burst(a.x,a.y,delta>0?'+10':String(delta),a.sock?'#ff879e':'#98ff9b');
+      sound.beep(a.sock?220:640,a.sock?110:980);
+      platform.haptic();
+    }
+    ticks++;
+    hud();
+    if (ticks === 1200) finish();
+  }
+
+  document.querySelectorAll('[data-lang]').forEach(el => el.onclick = () => language(el.dataset.lang));
+  document.querySelectorAll('#deck button').forEach((el,i) => el.onclick = () => pickCard(i));
+  $('start').onclick = start;
+  $('begin').onclick = $('again').onclick = begin;
+  $('back').onclick = () => read();
+  $('home').onclick = home;
+  $('send').onclick = $('share').onclick = share;
+  $('extra').onclick = async () => { if (await platform.showRewardedAd()) read('bonus'); };
+  $('tomorrow').onclick = async () => { if (await platform.donate(5)) read('preview'); };
+  $('double').onclick = async () => {
+    if (doubled || !await platform.showRewardedAd()) return;
+    doubled = true;
+    score *= 2;
+    $('score').textContent = score;
+    $('double').hidden = true;
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && state !== 'play') rollover();
+  });
+
+  const ink = '#241537', gold = '#ffcf60', cream = '#fff6c5';
+  const duck = sprite([
+    '............kkkkkk......',
+    '..........kkpppppvk.....',
+    '.........kplllppvkk.....',
+    '........kplppppvk.......',
+    '.......kplppypvvk.......',
+    '......kplppyyyvvvk......',
+    '.....kplppppyppvvk......',
+    '.....kyyyyyyyyyyyyk.....',
+    '...kkpppppppppppppvkk...',
+    '..kllllpppppppppvvvvvk..',
+    '...kkkkkkkkkkkkkkkkkk...',
+    '....kywwyyyyyyyyyyyk....',
+    '...kywwyyyyyyyyyyyyyk...',
+    '...kyyykkkyyyykkkyyyk...',
+    '...kyyykwkyyyykwkyyyk...',
+    '...kyyykkkooookkkyyyk...',
+    '...kyrrykooooookyrryk...',
+    '....kyyyykooooyyyyyk....',
+    '...kkppyyyyyyyyyyppkk...',
+    '..kyykllpppyppplllkyyk..',
+    '..kyyykvvvlylvvvvkyyyk..',
+    '...kyykppppvpppppkyyk...',
+    '....kkvvvvvvvvvvvvkk....',
+    '......kkkkkkkkkkkk......'
+  ],{k:ink,p:'#6943c8',l:'#ae83ff',v:'#44287f',y:'#ffdc54',w:'#fffad9',o:'#ff8b32',r:'#ff9177'});
+  const cardColors = {k:ink,g:gold,w:cream,p:'#46277a',v:'#8050c2',a:'#ff9562',b:'#84ffef',t:'#3385ac'};
+  const card = sprite([
+    '.kkkkkkkkkkkkkk.',
+    'kggggggggggggggk',
+    'kgwppppppppppwgk',
+    'kgpgpppggpppgpgk',
+    'kgppppgppgppppgk',
+    'kgpppgppppgpppgk',
+    'kgppgppppppgppgk',
+    'kgpgpppwwpppgpgk',
+    'kggppppwwppppggk',
+    'kgvpppwwwwpppvgk',
+    'kgvppwwggwwppvgk',
+    'kgvpppwaawpppvgk',
+    'kgvppppggppppvgk',
+    'kggppppggppppggk',
+    'kgpgppppppppgpgk',
+    'kgppgppppppgppgk',
+    'kgpppgppppgpppgk',
+    'kgppppgppgppppgk',
+    'kgpgpppggpppgpgk',
+    'kgwppppppppppwgk',
+    'kggggggggggggggk',
+    '.kkkkkkkkkkkkkk.'
+  ],cardColors);
+  const orb = sprite([
+    '......kkkk......',
+    '....kkbbbbkk....',
+    '...kbwwbbbbbk...',
+    '..kbwbbbbbttbk..',
+    '..kwbbbbbptttk..',
+    '.kbwbbbbpppttbk.',
+    '.kbbbtbbtptttbk.',
+    '.kbbttttttttvbk.',
+    '.kbttttttttvvbk.',
+    '..kbtttttvvvbk..',
+    '..kbtvvvvvvvbk..',
+    '...kbbvvvvbbk...',
+    '....kgbbbbgk....',
+    '...kaggggggak...',
+    '..kgwwgggggggk..',
+    '..kkkkkkkkkkkk..'
+  ],cardColors);
+  const clover = sprite([
+    '..kk.kk..kk.kk..',
+    '.kwwklgkkglkwwk.',
+    '.kwlllgkkglllwk.',
+    'klllllgkkglllllk',
+    'kgglllgkkglllggk',
+    '.kggglgkkglgggk.',
+    '..kkgggyygggkk..',
+    '....kgywwygk....',
+    '..kkgggyygggkk..',
+    '.klllgkkgglllgk.',
+    'kwllggk.kglllllk',
+    'kllgggk.kggglggk',
+    '.kggkgk.kggkkgk.',
+    '..kk.kkgkdk..k..',
+    '.......kgdk.....',
+    '........kk......'
+  ],{k:'#143b44',w:cream,l:'#95ff66',g:'#25d573',d:'#138854',y:gold});
+  const sock = sprite([
+    '......kkkkkkkk..',
+    '......kwwwwwwk..',
+    '......krrrrrrk..',
+    '......kwwwwwwk..',
+    '......krrrraak..',
+    '......krrrraak..',
+    '......krrrraak..',
+    '.....krrrrrwwk..',
+    '...kkrrrrrwwwk..',
+    '..kwwrrrrraakk..',
+    '.kwwwrrraaak....',
+    '.kwwrraaakk..b..',
+    '..kaaaakk...bwb.',
+    '...kkkk.....bbb.',
+    '.............b..',
+    '................'
+  ],{k:ink,w:cream,r:'#ff7587',a:'#c23967',b:'#66e3ff'});
+  const star = sprite(['..g..','..w..','gwwwg','..w..','..g..'],cardColors);
+  const flame = sprite(['..g..','.gg..','.gwg.','agwga','agwga','.aaa.'],cardColors);
+  function rect(c,color,x,y,w,h) {
+    c.fillStyle = color;
+    c.fillRect(Math.round(x),Math.round(y),w,h);
+  }
+  function disc(c,color,x,y,r) {
+    for (let j=-r;j<=r;j++) {
+      const dx = Math.floor(Math.sqrt(r*r-j*j));
+      rect(c,color,x-dx,y+j,2*dx+1,1);
+    }
+  }
+  function backdrop() {
+    const bg = document.createElement('canvas');
+    bg.width = W;
+    bg.height = H;
+    const c = bg.getContext('2d');
+    const sky = ['#211649','#2d205e','#392b7d','#483896','#634aae','#865dbe','#ae74c6','#ec99ba','#ffb89f'];
+    sky.forEach((color,i)=>rect(c,color,0,i*23,W,24));
+    for (let i=1;i<115;i++) {
+      rect(c,i%4?'#ffecb5':'#b18fee',(i*67)%179,(i*i*7)%193,1,1);
+    }
+    disc(c,cream,137,99,14);
+    disc(c,sky[4],142,95,12);
+    for (let layer=0;layer<4;layer++) {
+      const color = ['#e298ce','#af72c0','#7149a1','#432e7b'][layer];
+      const y = 158+layer*16;
+      for (let x=-6;x<=W+10;x+=14) {
+        disc(c,color,x,y+Math.round(9*Math.cos(x*.06+layer)),14+((x+6)*5%9));
+      }
+      rect(c,color,0,y+6,W,H-y);
+    }
+    rect(c,'#31215b',0,238,W,82);
+    return bg;
+  }
+  const sky = backdrop();
+  function curtains(c) {
+    for (let side=0;side<2;side++) {
+      c.save();
+      if (side) { c.translate(W,0); c.scale(-1,1); }
+      for (let y=0;y<210;y+=2) {
+        const w = 9+Math.floor(18*Math.abs(107-y)/107);
+        rect(c,ink,0,y,w+2,2);
+        rect(c,'#851e63',0,y,w,2);
+        rect(c,'#c43f75',w-6,y,4,2);
+        rect(c,'#531952',w-9,y,3,2);
+        if (y<106) rect(c,gold,w-1,y,1,2);
+      }
+      for (let x=0;x<57;x+=3) {
+        const y = Math.round(34*Math.pow(1-x/57,2));
+        rect(c,ink,x,0,3,y+5);
+        rect(c,gold,x,0,3,y+3);
+        rect(c,'#b73773',x,0,3,y+1);
+        rect(c,'#741953',x,0,3,Math.max(0,y-5));
+      }
+      rect(c,gold,0,105,12,5);
+      rect(c,'#ffc266',10,110,1,9);
+      rect(c,gold,9,119,4,6);
+      rect(c,'#cc804d',34,10,1,24);
+      star.draw(c,34,36,2);
+      c.restore();
+    }
+  }
+  function table(c,y) {
+    rect(c,ink,0,y,W,H-y);
+    rect(c,'#a94a79',0,y+2,W,14);
+    rect(c,'#69306d',0,y+16,W,4);
+    rect(c,'#321b55',0,y+20,W,H-y-20);
+    rect(c,'#e99260',0,y+21,W,2);
+    for (let i=0;i<W;i+=12) {
+      rect(c,gold,i+3,y+23,6,1);
+      rect(c,gold,i+5,y+24,2,2);
+      rect(c,'#46225e',i,y+27,3,H-y-27);
+    }
+  }
+  function cover(c,bob,now) {
+    curtains(c);
+    table(c,191);
+    duck.draw(c,90,136+bob,4);
+    for (const x of [22,36,144,158]) {
+      const h = x===22 || x===158 ? 25 : 15;
+      rect(c,ink,x-7,198-h,14,h+4);
+      rect(c,'#ffb577',x-5,200-h,10,h);
+      rect(c,cream,x-5,200-h,7,h-2);
+      rect(c,'#d68653',x-8,200,16,2);
+      flame.draw(c,x,194-h+Math.round(Math.sin(x+now*7)),2);
+    }
+    rect(c,'#572558',64,209,52,4);
+    orb.draw(c,90,187,3);
+    for (const [x,y] of [[48,119],[132,141],[58,165],[118,182],[38,92],[153,127],[24,144]]) {
+      star.draw(c,x,y,Math.sin(now*4+x)>.3?2:1);
+    }
+  }
+  function render(c,now) {
+    c.drawImage(sky,0,0);
+    const bob = Math.round(2*Math.sin(now*3));
+    if (state === 'title') return cover(c,bob,now);
+    if (state === 'play') {
+      rect(c,'#22164d55',0,0,W,H);
+      for (const a of drops) (a.sock?sock:clover).draw(c,a.x,a.y);
+      duck.draw(c,player.x,player.y);
+      rect(c,ink,0,0,W,23);
+      rect(c,gold,0,22,Math.ceil(W*(1-ticks/1200)),2);
+      return;
+    }
+    if (state === 'pick') {
+      curtains(c);
+      table(c,118);
+      duck.draw(c,90,90+bob,3);
+      for (let i=0;i<3;i++) {
+        const x = 36+i*54;
+        const turning = i===picked && flipTicks;
+        const y = turning ? 169 : 175+Math.round(2*Math.sin(now*3+i));
+        c.save();
+        c.translate(x,y);
+        if (turning) c.scale(Math.abs(Math.cos(flipTicks*Math.PI/30)),1);
+        if (flipTicks && !turning) c.globalAlpha = .45;
+        card.draw(c,0,0,3);
+        if (turning && flipTicks<=15) {
+          rect(c,cream,-18,-27,36,54);
+          clover.draw(c,0,0,2);
+        }
+        c.restore();
+      }
+      return;
+    }
+    rect(c,'#251448aa',0,0,W,H);
+    if (state === 'over') {
+      duck.draw(c,90,42+bob,3);
+      clover.draw(c,37,45-bob);
+      clover.draw(c,143,45-bob);
+    }
+  }
+
+  // Public coordinates are CSS client pixels, time is elapsed seconds.
+  const api = {
+    get state() { return state; },
+    get seed() { return seed; },
+    get fortune() { return fortune(); },
+    get score() { return score; },
+    get streak() { return streak; },
+    get time() { return ticks/60; },
+    get clovers() {
+      const scale = game.toScreen({x:0,y:0,r:1}).r;
+      return drops.map(a=>({...game.toScreen(a),type:a.sock?'sock':'clover',vy:a.vy*scale}));
+    },
+    get player() { return game.toScreen(player); },
+    start, pickCard,
+    moveTo(x,y) {
+      if (state !== 'play') return;
+      const p = game.fromScreen(x,y);
+      player.x = clamp(p.x,bounds[0],bounds[2]);
+      player.y = clamp(p.y,bounds[1],bounds[3]);
+    },
+    skipTo(next) {
+      flipTicks = 0;
+      if (next === 'title') home();
+      if (next === 'pick') show('pick');
+      if (next === 'fortune') read();
+      if (next === 'play') begin();
+      if (next === 'over') finish();
+    }
+  };
+  document.body.classList.toggle('dark',platform.theme.colorScheme === 'dark');
+  platform.ready();
+  language(i18n.lang);
+  game.run(update,render);
+  init();
+})();
+</script>
+</body>
+</html>
