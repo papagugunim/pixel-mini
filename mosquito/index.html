@@ -1,0 +1,1165 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>새벽 3시 모기 사냥</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+html,body { margin:0; width:100%; height:100%; overflow:hidden }
+body {
+  background:radial-gradient(ellipse at center,#22274e,#0b0d22 72%);
+  color:#fff7db; font-family:ui-rounded,'Arial Rounded MT Bold','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;
+  -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)
+}
+main { display:flex; width:100%; height:100% }
+#stage {
+  container-type:inline-size; flex:none; overflow:hidden; background:#11132e;
+  box-shadow:0 0 0 2px #37395d,0 18px 70px #06061599; border-radius:12px;
+  touch-action:none
+}
+canvas { position:absolute; inset:0 }
+section { position:absolute; inset:0; text-align:center; font-size:4cqw }
+button {
+  font:inherit; font-weight:800; cursor:pointer; color:inherit; padding:0;
+  border:0; background:none; touch-action:manipulation
+}
+button:focus-visible { outline:2px solid #fff; outline-offset:2px }
+button:active { transform:translateY(0.8cqw) }
+#langs {
+  display:flex; position:absolute; top:3.7%; left:50%; transform:translateX(-50%);
+  padding:0.7cqw; border-radius:3cqw; background:#0e102ccc; box-shadow:0 0 0 0.45cqw #515382
+}
+#langs button { color:#aaaedb; width:12cqw; height:7.4cqw; font:800 3.6cqw ui-monospace,monospace; border-radius:2.4cqw }
+#langs [aria-pressed=true] { background:#7376cf; color:#fff }
+h1,h2,p { margin:0 }
+h1 {
+  position:absolute; width:100%; top:11.6%; font-size:14.3cqw;
+  line-height:1.15; letter-spacing:-.055em; font-weight:1000;
+  -webkit-text-stroke:.12cqw currentColor;
+  text-shadow:0 1cqw #d89375,0 2.2cqw #191433,1cqw 1cqw #191433,-1cqw 1cqw #191433,0 -1cqw #191433
+}
+h1 span { display:block }
+h1 span:first-child { color:#ffdf73; font-size:9.3cqw; margin-bottom:1.2cqw; letter-spacing:-.02em; text-shadow:0 .8cqw #bb623c,0 1.8cqw #191433 }
+html:lang(en) h1 { font-size:10.7cqw; letter-spacing:-.05em }
+html:lang(ru) h1 { font-size:10.4cqw }
+#guide {
+  position:absolute; width:100%; bottom:20%; font-weight:700; line-height:1.54;
+  color:#dddffd; text-shadow:0 2px #0e0d29; font-size:4cqw; white-space:pre-line
+}
+#guide strong { color:#ffdf79; font-weight:900 }
+.action {
+  display:flex; align-items:center; justify-content:center; gap:3cqw;
+  width:100%; min-height:12cqw; background:#414477; border-radius:3cqw;
+  box-shadow:inset 0 .65cqw #60639a,0 1cqw #0d0c26;
+  font-size:4cqw; line-height:1.15; padding:2cqw
+}
+.primary {
+  background:#ffda65; color:#382246; font-size:6.2cqw; font-weight:1000;
+  min-height:15cqw; box-shadow:inset 0 1cqw #fff4ad,0 1.5cqw #dc803d,0 2.6cqw #100e28;
+  border-radius:3.5cqw
+}
+.primary::before { content:''; width:3.8cqw; height:4.6cqw; background:currentColor; clip-path:polygon(0 0,100% 50%,0 100%) }
+#start { position:absolute; left:14%; bottom:8%; width:72%; min-height:17cqw }
+#hud { pointer-events:none; font-weight:800 }
+#numbers { position:absolute; inset:0 0 auto 28%; height:10.5%; display:flex; align-items:center }
+#numbers div { width:33.33%; display:grid; gap:0.1cqw }
+#numbers small { color:#babce7; font-size:3.2cqw }
+#numbers b { font:900 5.6cqw ui-monospace,monospace }
+#combo,#time.urgent { color:#ffda65 }
+#coil {
+  pointer-events:auto; position:absolute; right:4%; bottom:4%; width:28%; min-height:13cqw;
+  border-radius:3cqw; background:#263551e8; box-shadow:0 0 0 .5cqw #6edbc7;
+  color:#89fce5; font-size:3.5cqw; white-space:pre-line
+}
+#coil:disabled { pointer-events:none }
+#over { display:grid; place-items:center; background:#09092188 }
+#card {
+  width:88%; background:#232447; box-shadow:0 0 0 .7cqw #676ba2,0 2cqw #110f2b;
+  border-radius:5cqw; padding:6cqw 5cqw 4cqw; display:grid; gap:3cqw
+}
+h2 { font-size:7.2cqw; line-height:1.15; font-weight:1000; color:#ffdf77 }
+#summary { display:flex; background:#151731; padding:3.5cqw 0; border-radius:3cqw; margin:1cqw 0 }
+#summary div { width:50%; color:#c6ceff; font-weight:700 }
+#summary div+div { border-left:.4cqw solid #41436c }
+#summary b { display:block; color:#fff5cd; font:900 9cqw ui-monospace,monospace }
+#again { margin-bottom:1.4cqw }
+#revive { background:#256164; box-shadow:inset 0 .65cqw #4b9890,0 1cqw #0d0c26 }
+#home { color:#bec0ee; font-size:3.9cqw; padding:1.5cqw }
+</style>
+</head>
+<body>
+<main>
+  <div id="stage">
+    <canvas id="room"></canvas>
+    <section id="title">
+      <div id="langs">
+        <button data-lang="ko">KO</button><button data-lang="en">EN</button><button data-lang="ru">RU</button>
+      </div>
+      <h1><span data-i18n="hour"></span><span data-i18n="title"></span></h1>
+      <p id="guide"><strong data-i18n="buzz"></strong><br><span data-i18n="guide"></span></p>
+      <button class="action primary" id="start" data-i18n="start"></button>
+    </section>
+    <section id="hud" hidden>
+      <div id="numbers">
+        <div><small data-i18n="time"></small><b id="time"></b></div>
+        <div><small data-i18n="caught"></small><b id="caught"></b></div>
+        <div><small data-i18n="combo"></small><b id="combo"></b></div>
+      </div>
+      <button id="coil"></button>
+    </section>
+    <section id="over" hidden>
+      <div id="card">
+        <h2 id="result"></h2>
+        <div id="summary">
+          <div><span data-i18n="caught"></span><b id="score"></b></div>
+          <div><span data-i18n="bites"></span><b id="bites"></b></div>
+        </div>
+        <button class="action primary" id="again" data-i18n="again"></button>
+        <button class="action" id="revive" data-i18n="revive"></button>
+        <button class="action" id="stars" data-i18n="stars"></button>
+        <button class="action" id="share" data-i18n="share"></button>
+        <button id="home" data-i18n="home"></button>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+// engine/i18n.js
+(() => {
+  'use strict';
+  const PM = window.PM ||= {};
+  const messages = {
+    ko: {
+      ad: '광고 (모형) · 광고 없이 보상을 받았어요!',
+      tip: '⭐ {stars} Stars 후원 (모형) · 실제 결제는 없어요.',
+      copied: '공유 문구를 복사했어요!', copy: '공유할 문구를 복사하세요.'
+    },
+    en: {
+      ad: 'Ad (mock) · Reward granted without an ad!',
+      tip: '⭐ {stars} Stars (mock) · No payment made.',
+      copied: 'Score copied!', copy: 'Copy your score to share it.'
+    },
+    ru: {
+      ad: 'Реклама (макет) · Награда без рекламы!',
+      tip: '⭐ {stars} Stars (макет) · Без оплаты.',
+      copied: 'Результат скопирован!', copy: 'Скопируйте результат.'
+    }
+  };
+  const supported = code => {
+    const lang = String(code || '').toLowerCase().split(/[-_]/)[0];
+    return ['ko', 'en', 'ru'].includes(lang) ? lang : null;
+  };
+  let lang = 'en';
+  PM.i18n = {
+    init(strings, platformLang) {
+      for (const key of Object.keys(messages)) Object.assign(messages[key], strings[key]);
+      const query = new URLSearchParams(location.search).get('lang');
+      this.set(supported(query) || supported(platformLang) || supported(navigator.language) || 'en');
+    },
+    set(code) {
+      lang = supported(code) || lang;
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = this.t(el.dataset.i18n);
+      });
+      document.querySelectorAll('[data-lang]').forEach(el => {
+        el.setAttribute('aria-pressed', String(el.dataset.lang === lang));
+      });
+    },
+    get lang() { return lang; },
+    t(key, values = {}) {
+      const template = messages[lang][key] ?? messages.en[key] ?? key;
+      return template.replace(/\{(\w+)\}/g, (match, name) => values[name] ?? match);
+    }
+  };
+})();
+</script>
+<script>
+// engine/platform.js
+(() => {
+  'use strict';
+  const PM = window.PM ||= {};
+  PM.adapters = {};
+  let timer;
+  PM.toast = text => {
+    let el = document.getElementById('toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'toast';
+      el.setAttribute('role', 'status');
+      Object.assign(el.style, {
+        position: 'fixed', zIndex: 100, bottom: '12%', left: '50%', transform: 'translateX(-50%)',
+        width: 'max-content', maxWidth: '80vw', padding: '10px 16px', borderRadius: '10px',
+        background: '#151730', color: '#fff6d3', border: '1px solid #767ab5',
+        textAlign: 'center', font: 'bold 14px system-ui', pointerEvents: 'none'
+      });
+      document.body.appendChild(el);
+    }
+    el.textContent = text;
+    el.hidden = false;
+    clearTimeout(timer);
+    timer = setTimeout(() => { el.hidden = true; }, 1700);
+  };
+
+  // Resolve only after the adapter scripts have loaded. All hosts share the same mocks.
+  function detect() {
+    const web = PM.adapters.web();
+    const tg = window.Telegram?.WebApp;
+    const toss = window.AppsInToss || window.AppsInTossSDK || window.TossSDK || window.Toss;
+    const platform = tg?.initData && PM.adapters.tma ? PM.adapters.tma(web, tg)
+      : toss && PM.adapters.toss ? PM.adapters.toss(web, toss) : web;
+    return Object.assign(platform, {
+      async showRewardedAd() {
+        PM.toast(PM.i18n.t('ad'));
+        return true;
+      },
+      async donate(stars) {
+        PM.toast(PM.i18n.t('tip', { stars }));
+        return true;
+      }
+    });
+  }
+  let instance;
+  Object.defineProperty(PM, 'platform', { get: () => instance ||= detect() });
+})();
+</script>
+<script>
+// engine/platform-web.js
+(() => {
+  'use strict';
+  window.PM.adapters.web = () => {
+    const memory = new Map();
+    return {
+      name: 'web',
+      lang: navigator.language,
+      theme: { colorScheme: window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light' },
+      ready() {},
+      setBack() {},
+      haptic(kind = 'tap') {
+        try { navigator.vibrate?.(kind === 'hit' ? 40 : kind === 'win' ? [15, 30, 20] : 7); } catch {}
+      },
+      storage: {
+        async get(key) {
+          try { return localStorage.getItem(key) ?? memory.get(key) ?? null; }
+          catch { return memory.get(key) ?? null; }
+        },
+        async set(key, value) {
+          memory.set(key, String(value));
+          try { localStorage.setItem(key, String(value)); } catch {}
+        }
+      },
+      async share(text) {
+        if (navigator.share) {
+          try { await navigator.share({ text }); return true; }
+          catch (err) { if (err.name === 'AbortError') return false; }
+        }
+        try {
+          await navigator.clipboard.writeText(text);
+          PM.toast(PM.i18n.t('copied'));
+          return true;
+        } catch {
+          window.prompt(PM.i18n.t('copy'), text);
+          return false;
+        }
+      }
+    };
+  };
+})();
+</script>
+<script>
+// engine/platform-tma.js
+(() => {
+  'use strict';
+  window.PM.adapters.tma = (web, tg) => {
+    if (!tg?.initData) return web;
+    let back;
+    // Older clients can lack an API or never invoke its callback.
+    function cloud(method, ...args) {
+      return new Promise(resolve => {
+        const timeout = setTimeout(() => resolve(null), 1500);
+        const done = (error, value) => {
+          clearTimeout(timeout);
+          resolve(error ? null : value);
+        };
+        try {
+          if (tg.CloudStorage?.[method]) tg.CloudStorage[method](...args, done);
+          else done(true);
+        } catch { done(true); }
+      });
+    }
+    return {
+      ...web,
+      name: 'tma',
+      lang: tg.initDataUnsafe?.user?.language_code,
+      theme: { ...tg.themeParams, colorScheme: tg.colorScheme || web.theme.colorScheme },
+      ready() {
+        try { tg.ready?.(); tg.expand?.(); } catch {}
+        try { tg.BackButton?.onClick(() => back?.()); } catch {}
+        try { tg.onEvent?.('viewportChanged', () => window.dispatchEvent(new Event('resize'))); } catch {}
+      },
+      setBack(fn) {
+        back = fn;
+        try { if (fn) tg.BackButton?.show(); else tg.BackButton?.hide(); } catch {}
+      },
+      haptic(kind = 'tap') {
+        try {
+          if (kind === 'hit') tg.HapticFeedback.impactOccurred('heavy');
+          else if (kind === 'win') tg.HapticFeedback.notificationOccurred('success');
+          else tg.HapticFeedback.selectionChanged();
+        } catch { web.haptic(kind); }
+      },
+      storage: {
+        async get(key) {
+          const value = await cloud('getItem', key);
+          return value || web.storage.get(key);
+        },
+        async set(key, value) {
+          await web.storage.set(key, value);
+          await cloud('setItem', key, String(value));
+        }
+      }
+    };
+  };
+})();
+</script>
+<script>
+// engine/platform-toss.js
+(() => {
+  'use strict';
+  // No SDK calls until integration is approved.
+  window.PM.adapters.toss = (web, sdk) => sdk ? {
+    ...web,
+    name: 'toss',
+    lang: sdk.language || sdk.locale || 'ko',
+    theme: { ...web.theme, ...sdk.theme }
+  } : web;
+})();
+</script>
+<script>
+// engine/sprite.js
+(() => {
+  'use strict';
+  const PM = window.PM ||= {};
+  // Rasterize once. Sprite coordinates are centered, dimensions are logical pixels.
+  PM.sprite = (rows, palette) => {
+    const image = document.createElement('canvas');
+    const w = image.width = Math.max(...rows.map(row => row.length));
+    const h = image.height = rows.length;
+    const pen = image.getContext('2d');
+    rows.forEach((row, y) => [...row].forEach((key, x) => {
+      if (key === '.') return;
+      if (!palette[key]) throw new Error('Missing sprite color ' + key);
+      pen.fillStyle = palette[key];
+      pen.fillRect(x, y, 1, 1);
+    }));
+    return {
+      w, h,
+      draw(ctx, x, y, scale = 1, flip = false) {
+        const width = Math.round(w * scale), height = Math.round(h * scale);
+        const left = Math.round(x - width / 2), top = Math.round(y - height / 2);
+        if (flip) {
+          ctx.save();
+          ctx.translate(left + width, top);
+          ctx.scale(-1, 1);
+          ctx.drawImage(image, 0, 0, width, height);
+          ctx.restore();
+        } else ctx.drawImage(image, left, top, width, height);
+      }
+    };
+  };
+  const heart = [
+    '..kkk..kkk..',
+    '.krrrkkrrrk.',
+    'krwwrrrrrrrk',
+    'krwrrrrrrrrk',
+    'krrrrrrrrrrk',
+    'ksrrrrrrrrsk',
+    '.ksrrrrrrsk.',
+    '..ksrrrrsk..',
+    '...ksrrsk...',
+    '....kssk....',
+    '.....kk.....'
+  ];
+  PM.heart = PM.sprite(heart, { k:'#180f32', r:'#ff6682', s:'#cf3f73', w:'#fff3ca' });
+  PM.emptyHeart = PM.sprite(heart, { k:'#100e27', r:'#404064', s:'#313255', w:'#63648e' });
+})();
+</script>
+<script>
+// engine/core.js
+(() => {
+  'use strict';
+  const PM = window.PM ||= {};
+  const clamp = PM.clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+  const step = 1 / 60;
+  let audio;
+  PM.sound = {
+    unlock() {
+      try {
+        audio ||= new (window.AudioContext || window.webkitAudioContext)();
+        if (audio.state === 'suspended') audio.resume().catch(() => {});
+      } catch {}
+    },
+    beep(from, to, duration = 0.09, type = 'square', volume = 0.035) {
+      if (audio?.state !== 'running') return;
+      const osc = audio.createOscillator(), amp = audio.createGain(), now = audio.currentTime;
+      osc.type = type;
+      osc.frequency.setValueAtTime(from, now);
+      osc.frequency.exponentialRampToValueAtTime(to, now + duration);
+      amp.gain.setValueAtTime(0, now);
+      amp.gain.linearRampToValueAtTime(volume, now + 0.008);
+      amp.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(amp).connect(audio.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+  };
+
+  PM.createGame = (canvas, { width = 180, height = 320, maxHP = 3, invulnerability = 1.2 } = {}) => {
+    const stage = canvas.parentElement;
+    canvas.width = width;
+    canvas.height = height;
+    Object.assign(canvas.style, { display:'block', width:'100%', height:'100%',
+      imageRendering:'pixelated', touchAction:'none' });
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    const pointers = new Map();
+    let stick = null, controls;
+    function release() {
+      pointers.clear();
+      stick = null;
+    }
+    function resize() {
+      const area = stage.parentElement;
+      const ratio = Math.min(480 / width, area.clientWidth / width, area.clientHeight / height);
+      // Only shrink below 1x if the logical screen itself cannot fit.
+      const scale = Math.floor(ratio) || ratio;
+      Object.assign(stage.style, { width: width * scale + 'px', height: height * scale + 'px',
+        position:'relative', margin:'auto' });
+      release();
+    }
+    resize();
+    window.addEventListener('resize', resize);
+    window.addEventListener('blur', release);
+    function fromScreen(x, y) {
+      const rect = canvas.getBoundingClientRect();
+      return { x:(x - rect.left) * width / rect.width, y:(y - rect.top) * height / rect.height };
+    }
+    function toScreen({ x, y, r }) {
+      const rect = canvas.getBoundingClientRect();
+      return { x:rect.left + x * rect.width / width, y:rect.top + y * rect.height / height,
+        r:r * rect.width / width };
+    }
+    canvas.addEventListener('pointerdown', e => {
+      if (!controls || e.button !== 0) return;
+      PM.sound.unlock();
+      const p = { x:e.clientX, y:e.clientY, lastX:e.clientX, lastY:e.clientY, moved:false };
+      pointers.set(e.pointerId, p);
+      stick ||= p;
+      canvas.setPointerCapture?.(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', e => {
+      const p = pointers.get(e.pointerId);
+      if (!p || !controls) return;
+      // A tap on the illuminated target must not move the beam before hit testing.
+      if (!p.moved && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 6) return;
+      p.moved = true;
+      if (p !== stick) return;
+      const { target, bounds = [0, 0, width, height], gain = 1.2, offset = 80 } = controls;
+      const ratio = width / canvas.getBoundingClientRect().width;
+      const limit = fromScreen(e.clientX, e.clientY - offset).y;
+      target.x = clamp(target.x + (e.clientX - p.lastX) * ratio * gain, bounds[0], bounds[2]);
+      target.y = clamp(Math.min(limit, target.y + (e.clientY - p.lastY) * ratio * gain), bounds[1], bounds[3]);
+      p.lastX = e.clientX;
+      p.lastY = e.clientY;
+    });
+    function up(e) {
+      const p = pointers.get(e.pointerId);
+      if (!p) return;
+      pointers.delete(e.pointerId);
+      if (p === stick) stick = null;
+      if (e.type === 'pointerup' && !p.moved && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 6) {
+        const point = fromScreen(e.clientX, e.clientY);
+        controls?.tap?.(point.x, point.y);
+      }
+    }
+    for (const event of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(event, up);
+    function joystick() {
+      const base = stick ? fromScreen(stick.x, stick.y) : { x:width / 2, y:height - 34 };
+      const tip = stick ? fromScreen(stick.lastX, stick.lastY) : base;
+      const dx = tip.x - base.x, dy = tip.y - base.y;
+      const factor = Math.min(1, 22 / (Math.hypot(dx, dy) || 1));
+      ctx.save();
+      ctx.globalAlpha = stick ? 0.4 : 0.19;
+      ctx.strokeStyle = ctx.fillStyle = '#fffde4';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(base.x, base.y, 22, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(base.x + dx * factor, base.y + dy * factor, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    let hp = maxHP, inv = 0, shake = 0, particles = [];
+    function reset() {
+      hp = maxHP;
+      inv = shake = 0;
+      particles = [];
+      release();
+    }
+    function hit() {
+      if (inv > 0 || hp <= 0) return false;
+      hp--;
+      inv = invulnerability;
+      shake = 0.28;
+      PM.platform.haptic('hit');
+      PM.sound.beep(190, 50, 0.25);
+      return true;
+    }
+    function burst(x, y, text, color = '#ffde74') {
+      for (let i = 0; i < 9; i++) {
+        const a = i * Math.PI * 2 / 9, speed = 20 + Math.random() * 30;
+        particles.push({ x,y, vx:Math.cos(a)*speed, vy:Math.sin(a)*speed - 14,
+          life:0.42, color:i % 2 ? color : '#fffbd8' });
+      }
+      if (text) particles.push({ x:clamp(x, 26, width - 26), y:y - 8, vx:0, vy:-26, life:0.75, text, color });
+    }
+    function tick() {
+      inv = Math.max(0, inv - step);
+      shake = Math.max(0, shake - step);
+      particles = particles.filter(p => {
+        p.x += p.vx * step;
+        p.y += p.vy * step;
+        if (!p.text) p.vy += 95 * step;
+        p.life -= step;
+        return p.life > 0;
+      });
+    }
+    function effects() {
+      ctx.save();
+      ctx.font = '900 10px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#161230';
+      for (const p of particles) {
+        ctx.globalAlpha = Math.min(1, p.life * 5);
+        ctx.fillStyle = p.color;
+        const x = Math.round(p.x), y = Math.round(p.y);
+        if (p.text) {
+          ctx.strokeText(p.text, x, y);
+          ctx.fillText(p.text, x, y);
+        } else ctx.fillRect(x, y, 2, 2);
+      }
+      ctx.restore();
+    }
+    function run(update, render) {
+      let last, buffer = 0;
+      document.addEventListener('visibilitychange', () => {
+        last = undefined;
+        release();
+      });
+      function frame(now) {
+        if (!document.hidden) {
+          buffer += Math.min(0.25, (now - (last ?? now)) / 1000);
+          while (buffer >= step) {
+            tick();
+            update(step);
+            buffer -= step;
+          }
+          ctx.save();
+          if (shake > 0) {
+            const jitter = () => Math.round((Math.random() - 0.5) * 16 * shake);
+            ctx.translate(jitter(), jitter());
+          }
+          render(ctx, now / 1000);
+          effects();
+          if (controls) joystick();
+          ctx.restore();
+        }
+        last = now;
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+    return {
+      width, height, ctx, run, fromScreen, toScreen, reset, hit, burst,
+      input(config) { release(); controls = config; },
+      get hp() { return hp; },
+      get invincible() { return inv > 0; },
+      get blink() { return inv > 0 && Math.floor(inv * 10) % 2 === 0; },
+      hearts(x, y) {
+        for (let i = 0; i < maxHP; i++) {
+          (i < hp ? PM.heart : PM.emptyHeart).draw(ctx, x + i * 14, y);
+        }
+      }
+    };
+  };
+})();
+</script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const { sprite, platform, sound, i18n, clamp } = PM;
+  const { t } = i18n;
+  const game = PM.createGame($('room'));
+  const { width:W, height:H } = game;
+  i18n.init({
+    ko: {
+      hour:'새벽 3시', title:'모기 사냥', buzz:'위이잉… 귀 옆에서 단독 콘서트!',
+      guide:'끌어서 비추고, 보이는 모기를 톡!', start:'시작',
+      time:'남은 시간', seconds:'{s}초', caught:'잡은 모기', combo:'콤보', bites:'물린 횟수',
+      again:'다시 하기', revive:'⚡ 전기 모기채 부활 (광고 모형)', stars:'⭐ Stars 후원 (모형)',
+      share:'기록 공유', home:'처음으로', coil:'모기향 10초\n(광고 모형)', slow:'감속 {s}초',
+      win:'드디어 꿀잠!', lose:'오늘도 뷔페였다…', pop:'케첩!', ouch:'간지러!', boss:'모기 대장!', split:'분열!',
+      report:'새벽 3시 모기 사냥 · {n}마리 잡고 {b}번 물렸어요. 이제 좀 자자!'
+    },
+    en: {
+      hour:'3 AM', title:'Mosquito Hunt', buzz:'Bzzzz… a solo concert in my ear!',
+      guide:'Drag the light. Tap the bugs you see!', start:'Start',
+      time:'Time', seconds:'{s}s', caught:'Caught', combo:'Combo', bites:'Bites',
+      again:'Play again', revive:'⚡ Revive with a zapper (mock ad)', stars:'⭐ Tip Stars (mock)',
+      share:'Share score', home:'Back to title', coil:'Coil · 10 s\n(mock ad)', slow:'Slow · {s}s',
+      win:'Finally, sleep!', lose:'Midnight buffet…', pop:'Ketchup!', ouch:'Itchy!', boss:'The boss!', split:'Twins!',
+      report:'3 AM Mosquito Hunt · Caught {n}, got bitten {b} times. Let me sleep!'
+    },
+    ru: {
+      hour:'3 часа ночи', title:'Ловля комаров', buzz:'Бз-з-з… концерт прямо в ухе!',
+      guide:'Веди луч пальцем и жми на комаров!', start:'Начать',
+      time:'Время', seconds:'{s} с', caught:'Поймано', combo:'Комбо', bites:'Укусов',
+      again:'Ещё раз', revive:'⚡ Ожить с мухобойкой (макет рекламы)', stars:'⭐ Поддержать Stars (макет)',
+      share:'Поделиться', home:'В меню', coil:'Спираль 10 с\n(макет)', slow:'Медленно\n{s} с',
+      win:'Наконец-то спать!', lose:'Шведский стол…', pop:'Кетчуп!', ouch:'Чешется!', boss:'Главарь!', split:'Двойня!',
+      report:'Ловля комаров в 3 часа ночи · Поймано {n}, укусов {b}. Дайте поспать!'
+    }
+  }, platform.lang);
+
+  // Two wing positions behind a shared face. Each bug fits a 24 x 24 tile.
+  const ink = '#201835';
+  const wings = [
+    [
+      '........................',
+      '..kkkk............kkkk..',
+      '.kwwwwk..........kwwwwk.',
+      'kwwwwcck........kccwwwwk',
+      'kwcwcccck......kccccwcwk',
+      'kwccwccck......kcccwccwk',
+      '.kcccwcbk......kbcwccck.',
+      '.kbcccbcbk....kbcbcccbk.',
+      '..kbbccbbk....kbbccbbk..',
+      '...kkbbbbk....kbbbbkk...',
+      '.....kkkk......kkkk.....',
+      '........................'
+    ],
+    [
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '..kkkkk..........kkkkk..',
+      '.kwwwwwkk......kkwwwwwk.',
+      'kwwcccccck....kccccccwwk',
+      'kwccccbbbk....kbbbccccwk',
+      'kbccbbccbk....kbccbbccbk',
+      '.kbbbbbbk......kbbbbbbk.',
+      '..kkkkkk........kkkkkk..'
+    ]
+  ].map(rows => sprite(rows, { k:ink,w:'#ffffee',c:'#bff8ff',b:'#71caef' }));
+  const body = [
+    '.......kk......kk.......',
+    '.......kk......kk.......',
+    '.........k....k.........',
+    '.........kkkkkk.........',
+    '.......kkyyyyyykk.......',
+    '......kyywwyyyyyyk......',
+    '.....kyywyyyyyyyyyk.....',
+    '.....kyyyyyyyyyyyyk.....',
+    '....kyyykkkyykkkyyyk....',
+    '....kyyykwkyykwkyyyk....',
+    '....kyyykkkyykkkyyyk....',
+    '....kyrrkkkyykkkrryk....',
+    '.....krryyykkyyyrrk.....',
+    '.....koyyykskyyyyok.....',
+    '....kkkookskoooookkk....',
+    '...k...kkskkkkkkk...k...',
+    '...k...kskyyyyykkk..k...',
+    '......kskooooook..k.....',
+    '.....kskkkkkkkkk..k.....',
+    '....kskkkkyyyykkk.......',
+    '...kk.k...kook...k......',
+    '..k...k....kk....k......'
+  ];
+  const bugs = {};
+  for (const [kind,y,o,r] of [
+    ['big','#ffdf72','#f79b42','#ff8892'], ['small','#c1a3ff','#9569e2','#ff90a6'],
+    ['fast','#ffae76','#ec7051','#ff738f'], ['split','#7bf4ca','#39b1ad','#f08fbc'],
+    ['boss','#ffda56','#f18a41','#ff7986']
+  ]) bugs[kind] = sprite(body, { k:ink,y,o,r,w:'#fffde4',s:'#b8badb' });
+  const helmet = sprite([
+    '......kkkkkk......',
+    '....kkllllllkk....',
+    '...klwwlggrgggk...',
+    '..klwllgggrggggk..',
+    '..klgggggrrrgggk..',
+    '.klggggggrrrggdgk.',
+    '.kgggggggggggdddk.',
+    'kkddddddddddddddkk',
+    'klllllllllllllllgk',
+    '.kkkkkkkkkkkkkkkk.'
+  ], { k:ink,l:'#b7f5a1',g:'#55c38d',d:'#28787b',w:'#fffde4',r:'#ffdc63' });
+  function bug(ctx, kind, x, y, scale, frame) {
+    wings[frame].draw(ctx, x, y - 4 * scale, scale);
+    bugs[kind].draw(ctx, x, y, scale);
+    if (kind === 'boss') helmet.draw(ctx, x, y - 8 * scale, scale);
+  }
+
+  const roomColors = {
+    k:'#171635',d:'#26224b',b:'#393872',v:'#555398',
+    l:'#8281d2',s:'#a5cafd',w:'#ffedb1',p:'#da89ad'
+  };
+  const furniture = rows => sprite(rows,roomColors);
+  const windowArt = furniture([
+    'kkkkkkkkkkkkkkkkkkkkkkkkkkkk',
+    'kllllllllllllllllllllllllllk',
+    'kvvvvvvvvvvvvvvvvvvvvvvvvvvk',
+    '.kbbbkkddddddkkddddddkkbbbk.',
+    '.klvbbkddddddkkddddddkbvvlk.',
+    '.klvvbkddwdddkkddsdddkbvvlk.',
+    '.klbvbkddddddkkddddddkbvblk.',
+    '.klbvvkddssddkkddddddkvvblk.',
+    '.klbvvkdswsddkkdddwdkkvvblk.',
+    '.klbvbkswwdddkkdddddkbvblk..',
+    '.klvvbkswwdddkkdddddkbvvblk.',
+    '.klvbkdswwwdskkdddsddkbvblk.',
+    '.klvbkddwwwwskkddddddkbvblk.',
+    '.klvbkdddsssdkkddddddkbvblk.',
+    '.klvbkdddddddkkddddddkbvblk.',
+    '.kvbkkdddddddkkddddddkkbbvk.',
+    '.kvbkkkkkkkkkkkkkkkkkkkbbvk.',
+    '.kwpkkbbbbbbbkkbbbbbbkkkpwk.',
+    '.kvbkkbbbbbbbkkbbbwbbkkbbvk.',
+    '.klvbkbbbwbbbkkbbbbbbkbvvlk.',
+    '.klvbkbbbbbbbkkbbdbbbkbvblk.',
+    '.klvvkbddbbbbkkbdddbbkvvblk.',
+    '.klbvbkdddbdbkkbdddbdkbvblk.',
+    '.klbvbkdddbddkkdddwdbkbvblk.',
+    '.klbvbkdwddddkkbddddbkbvblk.',
+    '.klbvbkddddddkkddddddkbvblk.',
+    'kvvbvbkkkkkkkkkkkkkkkkbvbvvk',
+    'kllllllllllllllllllllllllllk',
+    'kbbbbbbbbbbbbbbbbbbbbbbbbbbk',
+    '.kkkkkkkkkkkkkkkkkkkkkkkkkk.'
+  ]);
+  const bed = furniture([
+    '.kkk.....................................',
+    'kllvk....................................',
+    'klvbk....................................',
+    'klvbk..kkkkkkkkkk........................',
+    'klvbk.kssssssssslk.......................',
+    'klvbkkssllllllllslk......................',
+    'klvbkklllllvvvvvllk..kkkkkkkkkkkkkkkk....',
+    'klvbkkvvvbbbbbbbbvkkkllllllllllllllllkk..',
+    'klvbkkkkkkkkkkkkkkllvvvvvvvvvvsvvvvvvlk..',
+    'klvbkssssssssssskllvvvvvvvvvvsssvvvvvlvk.',
+    'klvbkllllllllllkllvvvvvsvvvvvvsvvvvvvlvk.',
+    'klvbkvvvvvvvvvvklvvvvvvvvvvvvvvvvbbbbbvk.',
+    'klvbkkkkkkkkkkkklvvvsvvvvvvbbbbbbbbbbvbk.',
+    'klbbbbbbbbbbbbbkbbbbbbbbbbbbvvvvvvvvvbbk.',
+    'kvvvvvvvvvvvvvvkvvvvvvvvvvvvvvvvvvvvvvbk.',
+    'kbbbbbbbbbbbbbbkkkkkkkkkkkkkkkkkkkkkkkkk.',
+    'kdddddddddddddddddddddddddddddddddddddk..',
+    'kbbbbkkkkkkkkkkkkkkkkkkkkkkkkkkkkkbbbk...',
+    'kbbbk............................kbbbk...',
+    'kkkkk............................kkkkk...'
+  ]);
+  const cat = furniture([
+    '..k......k......',
+    '.kpk....kpk.....',
+    '.kppkkkkppkkkk..',
+    '.kppppppppkpppk.',
+    'kppppppppppkpppk',
+    'kpkkppppkkpkpppk',
+    'kppppkkppppkpppk',
+    '.kppppppppkpppk.',
+    '..kkkkkkkkkkkk..'
+  ]);
+  const lamp = furniture([
+    '.........kkk.........',
+    '........kpppk........',
+    '......kkkkkkkkk......',
+    '.....klssssssslk.....',
+    '.....klssssslslk.....',
+    '....klsssssslsslk....',
+    '....klsswwsslsslk....',
+    '...klsswwwwsslsslk...',
+    '...klssswwssslsslk...',
+    '..klllllllllllllllk..',
+    '...kkkkkkkkkkkkkkk...',
+    '........kvlk..k......',
+    '........kvlk..w......',
+    '........kbvk.........',
+    '.......kllvvk........',
+    '......kkkkkkkk.......',
+    '.kkkkkkkkkkkkkkkkkkk.',
+    'klllllllllllllllllllk',
+    'kvvvvvvvvvvvvvvvvvvvk',
+    'kkkkkkkkkkkkkkkkkkkkk',
+    '.kbvvvvvvvvvvvvvvvbk.',
+    '.kbvvvvvkkwkkvvvvvbk.',
+    '.kbbbbbbbbbbbbbbbbbk.',
+    '.kdddddddddddddddddk.',
+    '.kkkkkkkkkkkkkkkkkkk.',
+    '.kbbk...........kbbk.',
+    '.kkkk...........kkkk.'
+  ]);
+  const glint = furniture(['..w..','..w..','wwwww','..w..','..w..']);
+  const star = furniture(['...w...','..www..','wwwwwww','.wwwww.','..www..','.ww.ww.']);
+  const paper = furniture(['bbbbbbbbbbbb','bbbbbbbbbbbb','bbbbbbbbbbbb','bbbbbbbbbbbb',
+    'bbbbbbvbbbbb','bbbbbvvvbbbb','bbbbbbvbbbbb','bbbbbbbbbbbb','bbbbbbbbbbbb','bbbbbbbbbbbb','bbbbbbbbbbbb','bbbbbbbbbbbb']);
+  const plank = furniture(['bbbbbbbbbbbbbbbbbbbbbbbd','bbbbbbbbbbbbbbbbbbbbbbbd','bbvvvvbbbbbbbbbbbbbbbbbd',
+    'bbbbbbbbbbbbbbbbbbbbbbbd','bbbbbbbbbbbbbbbvvbbbbbbd','bbbbbbbbbbbbbbbbbbbbbbbd','dddddddddddddddddddddddd']);
+  const streaks = furniture(['.....ww','...ww..','.......','wwwww..','.......','...ww..','.....ww']);
+  const scenery = document.createElement('canvas');
+  scenery.width = W;
+  scenery.height = H;
+  function paintRoom() {
+    const ctx = scenery.getContext('2d');
+    ctx.fillStyle = roomColors.b;
+    ctx.fillRect(0,0,W,H);
+    ctx.globalAlpha = 0.5;
+    for (let y=0; y<230; y+=24) {
+      for (let x=0; x<W+24; x+=24) paper.draw(ctx, x + (y%48 ? 0 : 12), y, 2);
+    }
+    ctx.globalAlpha = 1;
+    for (let y=226; y<H+14; y+=14) {
+      for (let x=0; x<W+48; x+=48) plank.draw(ctx, x + (y%28===2 ? 0 : 24), y, 2);
+    }
+    ctx.fillStyle = roomColors.d;
+    ctx.fillRect(0,214,W,7);
+    windowArt.draw(ctx, 32, 130, 2);
+    bed.draw(ctx, 37, 205, 2);
+    cat.draw(ctx, 49, 187, 2);
+    lamp.draw(ctx, 155, 197, 2);
+    for (const [x,y] of [[135,110],[158,128],[172,98]]) {
+      ctx.fillStyle = roomColors.v;
+      ctx.fillRect(x,0,1,y);
+      star.draw(ctx,x,y,2);
+    }
+  }
+  paintRoom();
+
+  const TOTAL = 45 * 60;
+  const light = { x:90, y:155, r:51 };
+  let state = 'title', ticks = 0, caught = 0, bites = 0, combo = 0;
+  let swarm = [], nextSpawn = 0, lastCatch = -999, serial = 0, buzzIn = 0;
+  let revived = false, coilUsed = false, slowTicks = 0;
+  const remaining = () => (TOTAL - ticks) / 60;
+  const distance = m => Math.hypot(m.x - light.x, m.y - light.y);
+  const visible = m => state === 'play' && distance(m) <= light.r;
+  const random = (a,b) => a + Math.random() * (b-a);
+
+  function screen(name) {
+    state = name;
+    $('title').hidden = name !== 'title';
+    $('over').hidden = name !== 'over';
+    $('hud').hidden = name !== 'play';
+    game.input(name === 'play' ? { target: light, tap, bounds:[14,49,W-14,258] } : null);
+    platform.setBack(name === 'over' ? home : null);
+  }
+  function home() {
+    game.reset();
+    swarm = [];
+    screen('title');
+  }
+  function start() {
+    sound.unlock();
+    game.reset();
+    ticks = caught = bites = combo = serial = slowTicks = 0;
+    revived = coilUsed = false;
+    lastCatch = -999;
+    nextSpawn = 0;
+    buzzIn = 0.25;
+    light.x = 90;
+    light.y = 155;
+    swarm = [];
+    screen('play');
+    spawn('big');
+    hud();
+    platform.haptic('tap');
+  }
+  function end() {
+    const won = game.hp > 0;
+    $('result').textContent = t(won ? 'win' : 'lose');
+    $('score').textContent = caught;
+    $('bites').textContent = bites;
+    $('revive').hidden = won || revived;
+    screen('over');
+    if (won) {
+      platform.haptic('win');
+      sound.beep(440, 1320, 0.32, 'triangle', 0.12);
+    }
+  }
+  function label(id,value) {
+    if ($(id).textContent !== String(value)) $(id).textContent = value;
+  }
+  function hud() {
+    label('time', t('seconds', { s:Math.ceil(remaining()) }));
+    $('time').classList.toggle('urgent', remaining() <= 5);
+    label('caught', caught);
+    label('combo', '×' + combo);
+    $('coil').hidden = coilUsed && slowTicks <= 0;
+    $('coil').disabled = coilUsed;
+    label('coil', slowTicks ? t('slow', { s:Math.ceil(slowTicks/60) }) : t('coil'));
+  }
+
+  function spawn(kind, origin, side) {
+    const early = ticks < 600;
+    const scale = kind === 'boss' ? 2 : kind === 'big' ? 1 : 2/3;
+    const r = 12 * scale;
+    const angle = random(0, Math.PI*2);
+    // Keep the first target easy to find, including after each early catch.
+    const radius = early || kind === 'boss' ? 29 : random(38, 93);
+    const x = origin ? origin.x + side * 12 : light.x + Math.cos(angle)*radius;
+    const y = origin ? origin.y : light.y + Math.sin(angle)*radius;
+    const m = {
+      x:clamp(x,r+2,W-r-2), y:clamp(y,35+r,244), r, scale, kind, phase:angle,
+      age:0, dwell:0, flee:origin ? 0.32 : 0, dx:side || 0, dy:0
+    };
+    swarm.push(m);
+    return m;
+  }
+  function replenish(level) {
+    const seconds = ticks / 60;
+    if (ticks === 2400) {
+      const boss = spawn('boss');
+      game.burst(boss.x, boss.y - 18, t('boss'));
+      sound.beep(160, 320, 0.4, 'triangle', 0.1);
+    }
+    const max = seconds < 10 ? 1 : Math.min(7, 2 + Math.floor((seconds - 10) / 6));
+    if (ticks < nextSpawn || swarm.length >= max) return;
+    const kinds = seconds < 10 ? ['big'] : seconds < 16 ? ['small','big']
+      : seconds < 22 ? ['fast','small','big'] : ['split','fast','small','fast','big'];
+    spawn(kinds[serial++ % kinds.length]);
+    nextSpawn = ticks + (seconds < 10 ? 36 : Math.round(105 - 34 * level));
+  }
+  function move(m, dt, level) {
+    m.age += dt;
+    m.phase += dt * (m.kind === 'fast' ? 6 : 3.4);
+    const d = distance(m);
+    const early = ticks < 600;
+    const speed = early ? 9 : (22 + 24*level) *
+      ({ fast:1.45, boss:1.1, small:1, big:0.8, split:0.9 })[m.kind];
+    if (m.flee > 0) {
+      m.flee -= dt;
+      m.x += m.dx * 88 * dt;
+      m.y += m.dy * 88 * dt;
+    } else {
+      const dx = light.x - m.x, dy = light.y - m.y;
+      const pull = speed / Math.max(12, d);
+      m.x += (dx * pull + Math.sin(m.phase) * speed * 0.6) * dt;
+      m.y += (dy * pull + Math.cos(m.phase * 1.5) * speed * 0.55) * dt;
+    }
+    m.x = clamp(m.x, m.r+2, W-m.r-2);
+    m.y = clamp(m.y, 35+m.r, 244);
+    const near = distance(m) < 9 + m.r * 0.55;
+    m.dwell = near && !game.invincible && m.flee <= 0 ? m.dwell + dt : 0;
+    const wait = early ? 3.1 : 2.3 - 0.65 * level;
+    if (m.dwell >= wait && game.hit()) {
+      bites++;
+      combo = 0;
+      game.burst(light.x, light.y, t('ouch'), '#ff9eba');
+      m.dwell = 0;
+      m.flee = 0.85;
+      m.dx = (m.x < W/2 ? 1 : -1) * 0.65;
+      m.dy = (m.y < H/2 ? 1 : -1) * 0.75;
+    }
+  }
+  function tap(x,y) {
+    if (state !== 'play') return false;
+    let target, best = Infinity;
+    for (const m of swarm) {
+      const d = Math.hypot(m.x - x, m.y - y);
+      if (visible(m) && d <= m.r * 1.6 && d < best) {
+        target = m;
+        best = d;
+      }
+    }
+    if (!target) {
+      sound.beep(240,125,0.05,'triangle');
+      return false;
+    }
+    swarm.splice(swarm.indexOf(target), 1);
+    caught++;
+    combo = ticks - lastCatch <= 100 ? combo+1 : 1;
+    lastCatch = ticks;
+    // Refill an empty room quickly without accelerating the entire swarm on each tap.
+    if (!swarm.length) nextSpawn = ticks + 35;
+    if (target.kind === 'split') {
+      spawn('small',target,-1);
+      spawn('small',target,1);
+    }
+    game.burst(target.x, target.y, t(target.kind === 'split' ? 'split' : 'pop'));
+    platform.haptic('tap');
+    sound.beep(490 + Math.min(10,combo)*39, 1450);
+    hud();
+    return true;
+  }
+  function update(dt) {
+    if (state !== 'play') return;
+    ticks++;
+    if (ticks >= TOTAL) return end();
+    if (ticks - lastCatch > 100) combo = 0;
+    const level = clamp((ticks-600)/2100,0,1);
+    const speed = slowTicks ? 0.45 : 1;
+    if (slowTicks > 0) slowTicks--;
+    replenish(level);
+    for (const m of swarm) {
+      move(m, dt * speed, level);
+      if (game.hp === 0) return end();
+    }
+    buzzIn -= dt;
+    if (buzzIn <= 0 && swarm.length) {
+      const near = swarm.some(visible);
+      sound.beep(near ? 580 : 460, near ? 735 : 540, 0.47, 'sawtooth', near ? 0.019 : 0.009);
+      buzzIn = random(1.8,3.6);
+    }
+    hud();
+  }
+
+  function circle(ctx,x,y,r) {
+    ctx.beginPath();
+    ctx.arc(Math.round(x), Math.round(y), r, 0, 2*Math.PI);
+  }
+  function beam(ctx,x,y,r) {
+    const glow = ctx.createRadialGradient(x,y,4,x,y,r+11);
+    glow.addColorStop(0, '#ffedac');
+    glow.addColorStop(0.79, '#ffcf7580');
+    glow.addColorStop(1, '#ffc96600');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0,0,W,H);
+    circle(ctx,x,y,r);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = '#ffe397ad';
+    ctx.stroke();
+    ctx.clip();
+    ctx.globalAlpha = 0.56;
+    ctx.drawImage(scenery,0,0);
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#ffdf754a';
+    ctx.fillRect(0,0,W,H);
+  }
+  function cover(ctx,now) {
+    const y = 145 + Math.round(Math.sin(now * 2.6)*3);
+    const fade = ctx.createLinearGradient(0,0,0,H);
+    fade.addColorStop(0,'#111333d9');
+    fade.addColorStop(0.48,'#16153b20');
+    fade.addColorStop(0.66,'#16123733');
+    fade.addColorStop(0.79,'#10112ef5');
+    fade.addColorStop(1,'#10112e');
+    ctx.fillStyle = fade;
+    ctx.fillRect(0,0,W,H);
+    ctx.save();
+    beam(ctx,90,145,46);
+    ctx.fillStyle = '#ffdb8052';
+    ctx.fillRect(0,0,W,H);
+    ctx.restore();
+    for (const [x,sy,size] of [[20,48,1],[153,42,2],[36,92,1],[130,89,1],
+      [50,158,1],[119,114,1],[128,166,2],[70,179,1],[58,117,2],[163,72,1]]) {
+      ctx.globalAlpha = 0.75 + 0.25 * Math.sin(now*4+x);
+      glint.draw(ctx,x,sy,size);
+    }
+    ctx.globalAlpha = 1;
+    streaks.draw(ctx,44,y-7);
+    streaks.draw(ctx,136,y-7,1,true);
+    bug(ctx,'big',90,y,3,Math.floor(now*9)%2);
+  }
+  function render(ctx,now) {
+    ctx.fillStyle = '#10132e';
+    ctx.fillRect(-4,-4,W+8,H+8);
+    ctx.drawImage(scenery,0,0);
+    if (state === 'title') return cover(ctx,now);
+    ctx.fillStyle = '#070825bb';
+    ctx.fillRect(0,0,W,H);
+    if (state !== 'play') return;
+    ctx.save();
+    beam(ctx,light.x,light.y,light.r);
+    if (game.blink) {
+      ctx.fillStyle = '#ffd4e459';
+      ctx.fillRect(0,0,W,H);
+    }
+    for (const m of swarm) {
+      if (!visible(m)) continue;
+      bug(ctx, m.kind, m.x, m.y, m.scale, Math.floor(m.age*15)%2);
+      if (m.dwell > 0.25 && Math.floor(now*6)%2) {
+        ctx.font = '900 12px monospace';
+        ctx.fillStyle = '#fff5cb';
+        ctx.strokeStyle = ink;
+        ctx.lineWidth = 3;
+        ctx.strokeText('!',m.x-3,m.y-m.r-1);
+        ctx.fillText('!',m.x-3,m.y-m.r-1);
+      }
+    }
+    ctx.restore();
+    ctx.fillStyle = '#121331';
+    ctx.fillRect(0,0,W,34);
+    ctx.fillStyle = '#ffdc72';
+    ctx.fillRect(0,33,Math.ceil(W * (1 - ticks/TOTAL)),1);
+    if (!game.blink) game.hearts(11,17);
+  }
+
+  function language(code) {
+    i18n.set(code);
+    document.title = t('hour') + ' · ' + t('title');
+  }
+  document.querySelectorAll('[data-lang]').forEach(button => {
+    button.onclick = () => { language(button.dataset.lang); platform.haptic('tap'); };
+  });
+  $('start').onclick = $('again').onclick = start;
+  $('home').onclick = home;
+  $('stars').onclick = () => platform.donate(5);
+  $('share').onclick = () => platform.share(t('report',{ n:caught, b:bites }));
+  $('revive').onclick = async () => {
+    if (state !== 'over' || game.hp || revived || !await platform.showRewardedAd()) return;
+    revived = true;
+    game.reset();
+    for (const m of swarm) m.dwell = 0;
+    screen('play');
+    hud();
+    sound.beep(260,1100,0.18);
+  };
+  $('coil').onclick = async () => {
+    if (state !== 'play' || coilUsed || !await platform.showRewardedAd()) return;
+    coilUsed = true;
+    slowTicks = 600;
+    hud();
+  };
+
+  platform.ready();
+  language(i18n.lang);
+  home();
+  game.run(update,render);
+  // Positions include the stage margins and are in viewport CSS pixels, like clientX/Y.
+  window.__game = {
+    get state() { return state; },
+    get hp() { return game.hp; },
+    get time() { return remaining(); },
+    get caught() { return caught; },
+    get mosquitoes() { return swarm.map(m => ({ ...game.toScreen(m), visible:visible(m) })); },
+    get light() { return game.toScreen(light); },
+    start,
+    tapAt(x,y) {
+      const p = game.fromScreen(x,y);
+      return tap(p.x,p.y);
+    }
+  };
+})();
+</script>
+</body>
+</html>
